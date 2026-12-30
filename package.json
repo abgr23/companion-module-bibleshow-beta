@@ -1,0 +1,30 @@
+{
+	"name": "companion-module-bibleshow-beta",
+	"version": "2.0.0-beta.1",
+	"description": "Beta Bitfocus Companion module for BibleShow 5.5+ HTTP API v1 (default port 28283)",
+	"main": "main.js",
+	"scripts": {
+		"test": "node test/api.test.js",
+		"package": "companion-module-build"
+	},
+	"keywords": [
+		"bitfocus",
+		"companion",
+		"bibleshow",
+		"beta",
+		"api-v1",
+		"bible",
+		"scripture",
+		"church"
+	],
+	"license": "MIT",
+	"engines": {
+		"node": ">=18.12"
+	},
+	"dependencies": {
+		"@companion-module/base": "~1.11.3"
+	},
+	"devDependencies": {
+		"@companion-module/tools": "~2.3.0"
+	}
+}

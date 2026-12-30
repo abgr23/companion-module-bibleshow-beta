@@ -1,0 +1,1707 @@
+{
+  "version": 6,
+  "type": "page",
+  "oldPageNumber": 36,
+  "page": {
+    "name": "BibleShow Beta TSK",
+    "controls": {
+      "0": {
+        "0": {
+          "type": "pagenum"
+        },
+        "1": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "TSK FOR:\n$(bibleshow-beta:tsk_source_ref)\n(SYNC)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 2372703,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0111_30e175",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_pinned",
+              "options": {},
+              "isInverted": false,
+              "style": {
+                "text": "PINNED:\n$(bibleshow-beta:tsk_source_ref)\n(UNPIN)",
+                "bgcolor": 13798400,
+                "color": 0
+              }
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0110_b7b547",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_sync_to_live",
+                    "options": {}
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "2": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "◀\nTSK-",
+            "textExpression": false,
+            "size": "18",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 3421246,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0112_790e7d",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_prev_page",
+                    "options": {}
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "3": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "TSK\n$(bibleshow-beta:tsk_count) refs\n$(bibleshow-beta:tsk_page)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 14803435,
+            "bgcolor": 2105902,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0113_33ec9c",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_sync_to_live",
+                    "options": {}
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "4": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "▶\nTSK+",
+            "textExpression": false,
+            "size": "18",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 3421246,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0114_bcc7fd",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_next_page",
+                    "options": {}
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "5": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "TSK:\nAUTO\n(PIN)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 2507103,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0116_1feeea",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_pinned",
+              "options": {},
+              "isInverted": false,
+              "style": {
+                "text": "TSK:\nPINNED\n(LIVE)",
+                "bgcolor": 13798400,
+                "color": 0
+              }
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0115_a0717d",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_toggle_pin",
+                    "options": {}
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "6": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "PRI\nCYCLE\n($(bibleshow-beta:version_abbr))",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 2313866,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0117_56e619",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "cycle_version",
+                    "options": {
+                      "scope": "parallel"
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "7": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "↻\nSYNC\nAPI v1",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 4276552,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0119_168a13",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "sse_connected",
+              "options": {},
+              "isInverted": false,
+              "style": {
+                "text": "SSE\nLIVE\nSYNC",
+                "bgcolor": 32060,
+                "color": 16777215
+              }
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0118_af01ef",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "refresh",
+                    "options": {}
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        }
+      },
+      "1": {
+        "0": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "Picker\nBeta",
+            "textExpression": false,
+            "size": "16",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 2501188,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0120_5505a0",
+                    "instance": "internal",
+                    "action": "set_page",
+                    "options": {
+                      "surfaceId": "self",
+                      "page": 34
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "1": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_1)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0121_b4c202",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 1
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0123_55a2db",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 1,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0122_403b87",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 1,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        },
+        "2": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_2)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0124_6e0795",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 2
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0126_6dd247",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 2,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0125_f7c693",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 2,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        },
+        "3": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_3)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0127_559743",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 3
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0129_66e562",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 3,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0128_124dd3",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 3,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        },
+        "4": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_4)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0130_cff00a",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 4
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0132_321fe2",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 4,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0131_a46268",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 4,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        },
+        "5": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_5)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0133_d48fd7",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 5
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0135_ead302",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 5,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0134_249f7f",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 5,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        },
+        "6": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_6)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0136_f364f8",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 6
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0138_904f30",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 6,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0137_f7fe9a",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 6,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        },
+        "7": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_7)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0139_476fbf",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 7
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0141_f02dec",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 7,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0140_f1a827",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 7,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        }
+      },
+      "2": {
+        "0": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "History\nBeta",
+            "textExpression": false,
+            "size": "16",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 3680338,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0142_ffcb64",
+                    "instance": "internal",
+                    "action": "set_page",
+                    "options": {
+                      "surfaceId": "self",
+                      "page": 35
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "1": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_8)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0143_83bff1",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 8
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0145_aa846b",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 8,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0144_edec5c",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 8,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        },
+        "2": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_9)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0146_f61f05",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 9
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0148_22e4af",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 9,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0147_2ae96a",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 9,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        },
+        "3": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_10)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0149_65d7c7",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 10
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0151_872430",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 10,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0150_99100e",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 10,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        },
+        "4": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_11)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0152_590514",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 11
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0154_37ed4b",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 11,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0153_7c9e52",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 11,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        },
+        "5": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_12)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0155_c2484f",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 12
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0157_1dd448",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 12,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0156_8d2e56",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 12,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        },
+        "6": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_13)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0158_e16c70",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 13
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0160_dd8fb7",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 13,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0159_fae608",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 13,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        },
+        "7": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:tsk_slot_14)",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 1448488,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0161_d2e704",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "tsk_slot",
+              "options": {
+                "slot": 14
+              },
+              "isInverted": false
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0163_5080f6",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 14,
+                      "verseAction": "show",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "down": [
+                  {
+                    "id": "act_0162_d03bcd",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "tsk_select_slot",
+                    "options": {
+                      "slot": 14,
+                      "verseAction": "preview",
+                      "lockSource": true
+                    }
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": [
+                  500
+                ]
+              }
+            }
+          }
+        }
+      },
+      "3": {
+        "0": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "BIBLE\nBETA\n($(bibleshow-beta:version_abbr))",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 18577,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "500": [
+                  {
+                    "id": "act_0165_452498",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "cycle_version",
+                    "options": {
+                      "scope": "installed"
+                    }
+                  }
+                ],
+                "down": [],
+                "up": [
+                  {
+                    "id": "act_0164_69c930",
+                    "instance": "internal",
+                    "action": "set_page",
+                    "options": {
+                      "surfaceId": "self",
+                      "page": 27
+                    }
+                  }
+                ]
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "1": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "$(bibleshow-beta:book_label)\n$(bibleshow-beta:chapter):$(bibleshow-beta:verse)\n($(bibleshow-beta:state))",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 2763306,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0167_846a3e",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "is_showing",
+              "options": {},
+              "isInverted": false,
+              "style": {
+                "bgcolor": 12779520,
+                "color": 16777215
+              }
+            },
+            {
+              "id": "fb_0168_7a7407",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "is_frozen",
+              "options": {},
+              "isInverted": false,
+              "style": {
+                "bgcolor": 37305,
+                "color": 16777215
+              }
+            },
+            {
+              "id": "fb_0169_d43aac",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "is_preview",
+              "options": {},
+              "isInverted": false,
+              "style": {
+                "bgcolor": 32055,
+                "color": 16777215
+              }
+            },
+            {
+              "id": "fb_0170_b1732b",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "is_playing",
+              "options": {},
+              "isInverted": false,
+              "style": {
+                "bgcolor": 9175200,
+                "color": 16777215
+              }
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0166_c3d52c",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "toggle_show_hide",
+                    "options": {}
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "2": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "❄\nFREEZE",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 23165,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [
+            {
+              "id": "fb_0172_27164b",
+              "instance_id": "bibleshow_beta_xl_1",
+              "type": "is_frozen",
+              "options": {},
+              "isInverted": false,
+              "style": {
+                "bgcolor": 48870,
+                "color": 0
+              }
+            }
+          ],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0171_f466fc",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "freeze_current",
+                    "options": {}
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "3": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "✕\nHIDE\nLIVE",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 9175040,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0173_0be668",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "hide",
+                    "options": {}
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "4": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "◁\nPREV\nCH",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 5898350,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0174_d4d3bd",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "prev_chapter",
+                    "options": {}
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "5": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "▷\nNEXT\nCH",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 5898350,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0175_3a6286",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "next_chapter",
+                    "options": {}
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "6": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "▲\nPREV\nVERSE",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 26985,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0176_7076f5",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "prev_verse",
+                    "options": {}
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        },
+        "7": {
+          "type": "button",
+          "options": {
+            "rotaryActions": false,
+            "stepAutoProgress": true
+          },
+          "style": {
+            "text": "▼\nNEXT\nVERSE",
+            "textExpression": false,
+            "size": "14",
+            "alignment": "center:center",
+            "pngalignment": "center:center",
+            "color": 16777215,
+            "bgcolor": 26985,
+            "show_topbar": "default",
+            "png64": null
+          },
+          "feedbacks": [],
+          "steps": {
+            "0": {
+              "action_sets": {
+                "down": [
+                  {
+                    "id": "act_0177_ed49fc",
+                    "instance": "bibleshow_beta_xl_1",
+                    "action": "next_verse",
+                    "options": {}
+                  }
+                ],
+                "up": []
+              },
+              "options": {
+                "runWhileHeld": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "gridSize": {
+      "minColumn": 0,
+      "maxColumn": 7,
+      "minRow": 0,
+      "maxRow": 3
+    }
+  },
+  "instances": {
+    "bibleshow_beta_xl_1": {
+      "label": "bibleshow-beta",
+      "config": {
+        "host": "127.0.0.1",
+        "port": 28283,
+        "pin": "",
+        "timeout": 6000,
+        "defaultVersion": "",
+        "enableSSE": true,
+        "enablePolling": true,
+        "pollInterval": 2000,
+        "labelLanguage": "auto",
+        "autoHistory": true,
+        "fetchVerseText": true,
+        "historyFile": ""
+      },
+      "isFirstInit": false,
+      "lastUpgradeIndex": 0,
+      "instance_type": "bibleshow-beta",
+      "enabled": true,
+      "sortOrder": 0
+    }
+  }
+}

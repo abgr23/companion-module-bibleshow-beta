@@ -1,0 +1,26 @@
+{
+	"id": "bibleshow-beta",
+	"name": "BibleShow (Beta - API v1)",
+	"shortname": "bibleshow-beta",
+	"description": "Beta module for BibleShow 5.5+ via the new JSON HTTP API v1 (default port 28283) with real-time SSE, parallel Bibles, PIN auth, Picker, History, and offline TSK cross-references",
+	"version": "2.0.0-beta.1",
+	"license": "MIT",
+	"repository": "git+https://github.com/abgr23/companion-module-bibleshow-beta.git",
+	"bugs": "https://github.com/abgr23/companion-module-bibleshow-beta/issues",
+	"maintainers": [
+		{
+			"name": "Beni (abgr23)",
+			"email": "abgr23@gmail.com"
+		}
+	],
+	"legacyIds": [],
+	"runtime": {
+		"type": "node22",
+		"api": "nodejs-ipc",
+		"apiVersion": "1.11.0",
+		"entrypoint": "../main.js"
+	},
+	"manufacturer": "BibleShow",
+	"products": ["BibleShow 5.5+ (API v1 Beta)"],
+	"keywords": ["bible", "scripture", "church", "presentation", "worship", "bibleshow", "beta", "api-v1"]
+}

@@ -1,0 +1,121 @@
+'use strict'
+
+function getConfigFields() {
+	return [
+		{
+			type: 'static-text',
+			id: 'info',
+			width: 12,
+			label: 'BibleShow 5.5+ HTTP API v1 (Beta)',
+			value:
+				'Enable <b>Remote access</b> in BibleShow 5.5+. Preferred ports for instances 1–4 are <b>28282–28285</b> (default here: <b>28283</b>). If Companion runs on another PC, enter the BibleShow PC\'s LAN IP address (or hostname / <code>*.local</code>) and allow that TCP port in Windows Firewall.',
+		},
+		{
+			type: 'textinput',
+			id: 'host',
+			label: 'BibleShow Host / IP',
+			width: 5,
+			default: '127.0.0.1',
+			tooltip: 'IP address, plain hostname, localhost, or *.local of the PC running BibleShow (required by DNS-rebinding protection).',
+		},
+		{
+			type: 'number',
+			id: 'port',
+			label: 'Port',
+			width: 2,
+			default: 28283,
+			min: 1,
+			max: 65535,
+			tooltip: 'BibleShow HTTP API v1 port (default: 28283; instances 1–4 use 28282–28285).',
+		},
+		{
+			type: 'textinput',
+			id: 'pin',
+			label: 'PIN (optional)',
+			width: 3,
+			default: '',
+			tooltip: 'Required only when PIN protection is enabled in BibleShow and Companion runs from another PC (loopback bypasses PIN).',
+		},
+		{
+			type: 'number',
+			id: 'timeout',
+			label: 'Timeout (ms)',
+			width: 2,
+			default: 6000,
+			min: 1000,
+			max: 20000,
+			tooltip: 'HTTP request timeout (BibleShow UI thread timeout is 5000 ms).',
+		},
+		{
+			type: 'textinput',
+			id: 'defaultVersion',
+			label: 'Default Bible Version ID or Abbr (optional)',
+			width: 6,
+			default: '',
+			tooltip: 'Leave blank to use BibleShow\'s primary version. Accepts version ID (e.g. TAM2017, KJV1769) or abbr (e.g. TAM, KJV).',
+		},
+		{
+			type: 'checkbox',
+			id: 'enableSSE',
+			label: 'Real-Time SSE Updates (/events)',
+			width: 3,
+			default: true,
+			tooltip: 'Subscribes to /api/v1/events for instant state updates (4x/s server-side). Falls back to polling if unavailable.',
+		},
+		{
+			type: 'checkbox',
+			id: 'enablePolling',
+			label: 'Polling Fallback',
+			width: 3,
+			default: true,
+			tooltip: 'Periodically polls /api/v1/state when SSE is disconnected or disabled.',
+		},
+		{
+			type: 'number',
+			id: 'pollInterval',
+			label: 'Poll Interval (ms)',
+			width: 3,
+			default: 2000,
+			min: 500,
+			max: 60000,
+			isVisible: (config) => Boolean(config.enablePolling),
+		},
+		{
+			type: 'dropdown',
+			id: 'labelLanguage',
+			label: 'Book Name Language (Picker / History / TSK)',
+			width: 5,
+			default: 'auto',
+			choices: [
+				{ id: 'auto', label: 'Auto (live version language from BibleShow)' },
+				{ id: 'english', label: 'Always English' },
+				{ id: 'tamil', label: 'Always Tamil' },
+			],
+		},
+		{
+			type: 'checkbox',
+			id: 'autoHistory',
+			label: 'Auto-Record Verse History',
+			width: 4,
+			default: true,
+		},
+		{
+			type: 'checkbox',
+			id: 'fetchVerseText',
+			label: 'Fetch Verse Text & Exact Counts (/chapter)',
+			width: 6,
+			default: true,
+			tooltip: 'Loads chapter text from /api/v1/chapter (cached to stay well within the 30 req / 10s rate limit).',
+		},
+		{
+			type: 'textinput',
+			id: 'historyFile',
+			label: 'History Save File Path (optional)',
+			width: 6,
+			default: '',
+			tooltip: 'Leave blank to use ~/.bibleshow-beta-companion-history.json (kept separate from the legacy module).',
+		},
+	]
+}
+
+module.exports = { getConfigFields }
