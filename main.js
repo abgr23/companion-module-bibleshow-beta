@@ -682,9 +682,15 @@ class BibleShowBetaInstance extends InstanceBase {
 		this.commandsInFlight++
 		// Drop stale background chapter prefetches so BibleShow's UI thread serves this press immediately
 		this.clearPrefetchQueue()
+		const t0 = Date.now()
 		try {
 			const newState = await this.client.sendCommand(name, body)
-			this.log('debug', `Sent API v1 command: ${name} ${JSON.stringify(body)}`)
+			const elapsed = Date.now() - t0
+			if (elapsed > 250) {
+				this.log('warn', `Slow BibleShow response for "${name}": ${elapsed} ms`)
+			} else {
+				this.log('debug', `Sent API v1 command: ${name} ${JSON.stringify(body)} (${elapsed} ms)`)
+			}
 			this.setConnectionState(true)
 			if (newState && typeof newState === 'object') {
 				this.applyRawApiState(newState)

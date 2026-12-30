@@ -199,7 +199,6 @@ class BibleShowApiClient {
 		this.timeoutMs = timeoutMs
 		this.token = ''
 		this.chapterCache = new Map() // key: "VER:USFM:CH" -> {verses: Map, count: number}
-		this.agent = new http.Agent({ keepAlive: true, maxSockets: 4, keepAliveMsecs: 15000 })
 		this.sseReq = null
 		this.sseStopped = true
 		this.sseRetryTimer = null
@@ -253,7 +252,7 @@ class BibleShowApiClient {
 					path: `/api/v1${apiPath}`,
 					method,
 					headers,
-					agent: this.agent,
+					agent: false,
 					timeout: this.timeoutMs,
 				},
 				(res) => {
@@ -275,6 +274,9 @@ class BibleShowApiClient {
 				}
 			)
 
+			req.on('socket', (sock) => {
+				if (sock && typeof sock.setNoDelay === 'function') sock.setNoDelay(true)
+			})
 			req.on('timeout', () => {
 				req.destroy(new Error(`Timeout after ${this.timeoutMs} ms`))
 			})
@@ -456,6 +458,7 @@ class BibleShowApiClient {
 					port: this.port,
 					path: '/api/v1/events',
 					method: 'GET',
+					agent: false,
 					headers: {
 						...this.getAuthHeaders(),
 						Accept: 'text/event-stream',
@@ -505,6 +508,9 @@ class BibleShowApiClient {
 				}
 			)
 
+			req.on('socket', (sock) => {
+				if (sock && typeof sock.setNoDelay === 'function') sock.setNoDelay(true)
+			})
 			req.on('error', (err) => {
 				if (this.sseStopped) return
 				if (onError) onError(err)
@@ -548,13 +554,6 @@ class BibleShowApiClient {
 
 	destroy() {
 		this.stopSse()
-		if (this.agent) {
-			try {
-				this.agent.destroy()
-			} catch {
-				// ignore
-			}
-		}
 	}
 }
 
