@@ -436,6 +436,10 @@ class BibleShowBetaInstance extends InstanceBase {
 
 	applyRawApiState(rawState) {
 		if (!rawState || typeof rawState !== 'object') return
+		const prev = this.state || {}
+		const prevBook = prev.book || 0
+		const prevChapter = prev.chapter || 0
+		const prevVerse = prev.verse || 0
 		const normalized = normalizeApiState(rawState, this.versionMap, this.booksByVersion)
 
 		// Preserve cached verseText if same version/book/chapter/verse
@@ -467,12 +471,37 @@ class BibleShowBetaInstance extends InstanceBase {
 			})
 		}
 
-		// Seed picker on first live read with a valid book/chapter
+		// Seed picker on first live read, and follow BibleShow when book/chapter/verse changes
+		const bookChanged = normalized.book > 0 && normalized.book !== prevBook
+		const chapterChanged = normalized.chapter > 0 && normalized.chapter !== prevChapter
+		const verseChanged = normalized.verse > 0 && normalized.verse !== prevVerse
 		if (!this.picker.initializedFromLive && normalized.book > 0) {
 			this.picker.selectedBook = normalized.book
 			this.picker.selectedChapter = normalized.chapter || 1
 			this.picker.initializedFromLive = true
-			ensurePickerFocusPage(this, this.picker.selectedBook)
+			if (this.picker.mode === 'verses') {
+				ensurePickerFocusPage(this, normalized.verse || 1)
+				this.prefetchPickerChapter()
+			} else if (this.picker.mode === 'chapters') {
+				ensurePickerFocusPage(this, normalized.chapter || 1)
+			} else {
+				ensurePickerFocusPage(this, this.picker.selectedBook)
+			}
+		} else if (this.picker.initializedFromLive && (bookChanged || chapterChanged || verseChanged)) {
+			if (bookChanged || chapterChanged) {
+				this.picker.selectedBook = normalized.book || this.picker.selectedBook
+				this.picker.selectedChapter = normalized.chapter || 1
+			}
+			if (this.picker.mode === 'verses') {
+				ensurePickerFocusPage(this, normalized.verse || 1)
+				if (bookChanged || chapterChanged) {
+					this.prefetchPickerChapter()
+				}
+			} else if (this.picker.mode === 'chapters' && (bookChanged || chapterChanged)) {
+				ensurePickerFocusPage(this, this.picker.selectedChapter)
+			} else if (this.picker.mode === 'books' && bookChanged) {
+				ensurePickerFocusPage(this, this.picker.selectedBook)
+			}
 		}
 
 		// Auto-record history when showing/previewing/freezing a complete verse

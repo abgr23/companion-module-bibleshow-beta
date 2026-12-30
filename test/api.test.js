@@ -109,6 +109,29 @@ async function run() {
 	assert.strictEqual(hiddenState.verse, 0)
 	assert.strictEqual(hiddenState.reference, '')
 
+	// BibleShow 5.5.5.0 real preview state: display='hidden', preview=false, mode='view', complete selected ref
+	const previewState = normalizeApiState(
+		{
+			display: 'hidden',
+			autoplay: 'stop',
+			mode: 'view',
+			preview: false,
+			displays: [1],
+			linked: false,
+			primary: 'TAM2017',
+			versions: ['TAM2017'],
+			selected: { version: 'TAM2017', book: 'GEN', chapter: 3, verse: 14 },
+			live: null,
+			can: { show: true, hide: false, freeze: false, prevVerse: true, nextVerse: true, prevChapter: true, nextChapter: true },
+		},
+		verMap,
+		booksMap
+	)
+	assert.strictEqual(previewState.state, 'preview', 'Complete selected verse while hidden must report state=preview')
+	assert.strictEqual(previewState.isLive, false)
+	assert.strictEqual(previewState.chapter, 3)
+	assert.strictEqual(previewState.verse, 14)
+
 	const liveState = normalizeApiState(
 		{
 			display: 'live',
@@ -237,6 +260,20 @@ async function run() {
 	assert.strictEqual(pv8.size, 'auto')
 	const pv1 = getSlotInfo(pickerInst, 1, { showVerseText: true, snippetChars: 40 })
 	assert.strictEqual(pv1.text, '1', 'Uncached verse should cleanly show just its verse number')
+
+	// 7f. Verify verse 14 -> 15 auto-page calculation
+	const { ensurePickerFocusPage } = require('../src/picker')
+	const pageInst = {
+		picker: { mode: 'verses', page: 0, selectedBook: 1, selectedChapter: 3 },
+		state: { book: 1, chapter: 3, verse: 15, verseCount: 24 },
+		booksByVersion: new Map(),
+	}
+	ensurePickerFocusPage(pageInst, 14)
+	assert.strictEqual(pageInst.picker.page, 0, 'Verse 14 must stay on Picker page 0 (1/2)')
+	ensurePickerFocusPage(pageInst, 15)
+	assert.strictEqual(pageInst.picker.page, 1, 'Verse 15 must advance to Picker page 1 (2/2)')
+	ensurePickerFocusPage(pageInst, 29)
+	assert.strictEqual(pageInst.picker.page, 1, 'Clamped to last valid page when chapter has 24 verses')
 
 	// 8. Mock HTTP server testing PIN auth, retry, errors, and chapter LRU cache
 	let chapterHits = 0

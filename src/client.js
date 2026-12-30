@@ -46,7 +46,7 @@ function normalizeApiState(rawState, versionMap, booksByVersion) {
 		uiState = 'showing'
 	} else if (display === 'frozen') {
 		uiState = 'frozen'
-	} else if (isPreviewFlag) {
+	} else if (isPreviewFlag || (sel && Number(sel.chapter) > 0 && Number(sel.verse) > 0)) {
 		uiState = 'preview'
 	}
 
