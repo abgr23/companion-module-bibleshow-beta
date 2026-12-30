@@ -318,10 +318,13 @@ function getSlotInfo(instance, slotIndex, opts = {}) {
 		}
 	}
 
+	const bookLabel = formatBookLabel(instance, p.selectedBook)
+	const header = `${bookLabel} ${p.selectedChapter}:${verse}`
+
 	return {
 		empty: false,
 		value: verse,
-		text: snippet ? `${verse}\n${snippet}` : String(verse),
+		text: snippet ? `${header}\n${snippet}` : String(verse),
 		size: snippet ? 'auto' : adjustFontSize(instance, '24'),
 		bgcolor,
 		color,

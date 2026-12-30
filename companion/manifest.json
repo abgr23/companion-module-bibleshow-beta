@@ -3,7 +3,7 @@
 	"name": "BibleShow (Beta - API v1)",
 	"shortname": "bibleshow-beta",
 	"description": "Beta module for BibleShow 5.5+ via the new JSON HTTP API v1 (default port 28283) with real-time SSE, parallel Bibles, PIN auth, Picker, History, and offline TSK cross-references",
-	"version": "2.0.0-beta.6",
+	"version": "2.0.0-beta.7",
 	"license": "MIT",
 	"repository": "git+https://github.com/abgr23/companion-module-bibleshow-beta.git",
 	"bugs": "https://github.com/abgr23/companion-module-bibleshow-beta/issues",

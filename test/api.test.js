@@ -233,7 +233,7 @@ async function run() {
 		fontOffset: 0,
 	}
 	const pv8 = getSlotInfo(pickerInst, 8, { showVerseText: true, snippetChars: 40 })
-	assert.ok(pv8.text.startsWith('8\nBut God commendeth'), `Unexpected picker verse text: ${pv8.text}`)
+	assert.ok(pv8.text.startsWith('Rom 5:8\nBut God commendeth'), `Unexpected picker verse text: ${pv8.text}`)
 	assert.strictEqual(pv8.size, 'auto')
 	const pv1 = getSlotInfo(pickerInst, 1, { showVerseText: true, snippetChars: 40 })
 	assert.strictEqual(pv1.text, '1', 'Uncached verse should cleanly show just its verse number')
