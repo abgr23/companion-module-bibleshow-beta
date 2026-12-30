@@ -44,6 +44,10 @@ class BibleShowBetaInstance extends InstanceBase {
 		this.pollTimer = null
 		this.pollInFlight = false
 		this.chapterFetchKey = ''
+		this.lastApiStateSig = ''
+		this.commandsInFlight = 0
+		this.lastCommandAt = 0
+		this.prefetchDebounceTimer = null
 		this.prefetchQueue = []
 		this.prefetchSet = new Set()
 		this.prefetchTimer = null
@@ -151,6 +155,7 @@ class BibleShowBetaInstance extends InstanceBase {
 		}
 		this.stopPolling()
 		this.clearPrefetchQueue()
+		this.lastApiStateSig = ''
 		this.client.stopSse()
 		this.sseConnected = false
 		this.booksByVersion.clear()
@@ -164,7 +169,7 @@ class BibleShowBetaInstance extends InstanceBase {
 	async destroy() {
 		this.stopPolling()
 		this.clearPrefetchQueue()
-		this.client.stopSse()
+		this.client.destroy()
 		this.sseConnected = false
 		if (this.historySavedTimer) {
 			clearTimeout(this.historySavedTimer)
@@ -269,11 +274,31 @@ class BibleShowBetaInstance extends InstanceBase {
 	clearPrefetchQueue() {
 		this.prefetchQueue = []
 		this.prefetchSet.clear()
+		if (this.prefetchDebounceTimer) {
+			clearTimeout(this.prefetchDebounceTimer)
+			this.prefetchDebounceTimer = null
+		}
 		if (this.prefetchTimer) {
 			clearTimeout(this.prefetchTimer)
 			this.prefetchTimer = null
 		}
 		this.prefetchActive = false
+	}
+
+	scheduleIdlePrefetch(delayMs = 450) {
+		if (this.config.fetchVerseText === false) return
+		if (this.prefetchDebounceTimer) clearTimeout(this.prefetchDebounceTimer)
+		this.prefetchDebounceTimer = setTimeout(() => {
+			this.prefetchDebounceTimer = null
+			if (this.commandsInFlight > 0) {
+				this.scheduleIdlePrefetch(300)
+				return
+			}
+			// Queue active picker chapter first, then visible TSK & History slots
+			this.prefetchPickerChapter()
+			this.prefetchVisibleTskSlots()
+			this.prefetchVisibleHistorySlots()
+		}, delayMs)
 	}
 
 	enqueueChapterPrefetch(versionId, usfm, chapter) {
@@ -286,10 +311,10 @@ class BibleShowBetaInstance extends InstanceBase {
 		if (this.client.chapterCache.has(key) || this.prefetchSet.has(key)) return
 		this.prefetchSet.add(key)
 		this.prefetchQueue.push({ versionId: vid, usfm: code, chapter: ch, key })
-		this.schedulePrefetch(50)
+		this.schedulePrefetch(80)
 	}
 
-	schedulePrefetch(delayMs = 400) {
+	schedulePrefetch(delayMs = 450) {
 		if (this.prefetchTimer || this.prefetchActive || this.prefetchQueue.length === 0) return
 		this.prefetchTimer = setTimeout(() => {
 			this.prefetchTimer = null
@@ -299,6 +324,11 @@ class BibleShowBetaInstance extends InstanceBase {
 
 	async runNextPrefetch() {
 		if (this.prefetchActive || this.prefetchQueue.length === 0) return
+		// Always yield BibleShow's UI thread while the operator is actively navigating!
+		if (this.commandsInFlight > 0 || Date.now() - this.lastCommandAt < 400) {
+			this.schedulePrefetch(400)
+			return
+		}
 		const job = this.prefetchQueue.shift()
 		if (!job) return
 		this.prefetchSet.delete(job.key)
@@ -307,15 +337,14 @@ class BibleShowBetaInstance extends InstanceBase {
 			return
 		}
 		this.prefetchActive = true
-		let nextDelay = 400 // <= 25 req / 10s (strictly below API v1's 30 req / 10s limit)
+		let nextDelay = 450 // <= 22 req / 10s (strictly below API v1's 30 req / 10s limit)
 		try {
 			await this.client.getChapter(job.versionId, job.usfm, job.chapter)
 			this.setVariableValues(getVariableValues(this))
-			this.checkFeedbacks('picker_slot', 'tsk_slot', 'history_slot', 'tsk_verse_display')
+			this.checkFeedbacks('picker_slot', 'tsk_slot', 'history_slot', 'tsk_verse_display', 'tsk_verse_chunk_slot')
 		} catch (err) {
 			if (err && (err.code === 'rate_limited' || err.status === 429)) {
 				nextDelay = 2500
-				// Re-queue once at the front after backing off
 				if (!this.prefetchSet.has(job.key)) {
 					this.prefetchSet.add(job.key)
 					this.prefetchQueue.unshift(job)
@@ -436,6 +465,33 @@ class BibleShowBetaInstance extends InstanceBase {
 
 	applyRawApiState(rawState) {
 		if (!rawState || typeof rawState !== 'object') return
+		const sel = rawState.selected || {}
+		const live = rawState.live || {}
+		const can = rawState.can || {}
+		const stateSig = JSON.stringify([
+			rawState.display,
+			rawState.autoplay,
+			rawState.mode,
+			rawState.preview,
+			rawState.linked,
+			rawState.primary,
+			rawState.versions,
+			sel.version,
+			sel.book,
+			sel.chapter,
+			sel.verse,
+			live.version,
+			live.book,
+			live.chapter,
+			live.verse,
+			can.show,
+			can.hide,
+			can.freeze,
+		])
+		// Skip duplicate SSE / poll echoes of the exact state we already applied
+		if (stateSig === this.lastApiStateSig) return
+		this.lastApiStateSig = stateSig
+
 		const prev = this.state || {}
 		const prevBook = prev.book || 0
 		const prevChapter = prev.chapter || 0
@@ -495,7 +551,7 @@ class BibleShowBetaInstance extends InstanceBase {
 			if (this.picker.mode === 'verses') {
 				ensurePickerFocusPage(this, normalized.verse || 1)
 				if (bookChanged || chapterChanged) {
-					this.prefetchPickerChapter()
+					this.scheduleIdlePrefetch(350)
 				}
 			} else if (this.picker.mode === 'chapters' && (bookChanged || chapterChanged)) {
 				ensurePickerFocusPage(this, this.picker.selectedChapter)
@@ -525,7 +581,8 @@ class BibleShowBetaInstance extends InstanceBase {
 			const tskKey = `${normalized.book}:${normalized.chapter}:${normalized.verse}`
 			if (tskKey !== this.tsk.lastKey) {
 				this.setTskSource(normalized.book, normalized.chapter, normalized.verse, false)
-				this.prefetchVisibleTskSlots()
+				// Debounce background chapter prefetches so rapid navigation stays instant
+				this.scheduleIdlePrefetch(450)
 			}
 			// Keep TSK verse display synced to active verse when not pinned
 			this.tsk.selectedBook = normalized.book
@@ -553,7 +610,7 @@ class BibleShowBetaInstance extends InstanceBase {
 			this.tsk.sourceText = normalized.verseText
 		}
 
-		// Fetch chapter text in background (LRU cached to stay well below 30 req / 10s rate limit)
+		// Fetch active chapter text in background (deferred while rapidly navigating)
 		if (
 			this.config.fetchVerseText !== false &&
 			!cached &&
@@ -562,7 +619,9 @@ class BibleShowBetaInstance extends InstanceBase {
 			normalized.chapter > 0
 		) {
 			const fetchKey = `${normalized.version}:${normalized.usfm}:${normalized.chapter}`
-			if (this.chapterFetchKey !== fetchKey) {
+			if (this.commandsInFlight > 0 || Date.now() - this.lastCommandAt < 350) {
+				this.scheduleIdlePrefetch(350)
+			} else if (this.chapterFetchKey !== fetchKey) {
 				this.chapterFetchKey = fetchKey
 				this.client
 					.getChapter(normalized.version, normalized.usfm, normalized.chapter)
@@ -589,7 +648,7 @@ class BibleShowBetaInstance extends InstanceBase {
 							this.tsk.sourceText = entry.verses.get(this.tsk.sourceVerse) || ''
 						}
 						this.setVariableValues(getVariableValues(this))
-						this.checkFeedbacks('tsk_verse_display', 'tsk_verse_chunk_slot')
+						this.checkFeedbacks('picker_slot', 'tsk_slot', 'history_slot', 'tsk_verse_display', 'tsk_verse_chunk_slot')
 					})
 					.catch((err) => {
 						this.log('debug', `Chapter text fetch failed (${fetchKey}): ${err.message}`)
@@ -619,6 +678,10 @@ class BibleShowBetaInstance extends InstanceBase {
 	}
 
 	async executeCommand(name, body = {}) {
+		this.lastCommandAt = Date.now()
+		this.commandsInFlight++
+		// Drop stale background chapter prefetches so BibleShow's UI thread serves this press immediately
+		this.clearPrefetchQueue()
 		try {
 			const newState = await this.client.sendCommand(name, body)
 			this.log('debug', `Sent API v1 command: ${name} ${JSON.stringify(body)}`)
@@ -630,6 +693,12 @@ class BibleShowBetaInstance extends InstanceBase {
 			this.log('error', `BibleShow command "${name}" failed: ${err.message}`)
 			if (err.code === 'remote_disabled' || err.code === 'pin_required' || err.code === 'bad_pin' || !err.status) {
 				this.handleConnectionError(err)
+			}
+		} finally {
+			this.commandsInFlight = Math.max(0, this.commandsInFlight - 1)
+			this.lastCommandAt = Date.now()
+			if (this.commandsInFlight === 0) {
+				this.scheduleIdlePrefetch(450)
 			}
 		}
 	}

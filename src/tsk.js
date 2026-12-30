@@ -167,8 +167,12 @@ function formatVerseSnippet(text, maxChars = 48) {
 	return out ? `${out}…` : `${cleaned.slice(0, limit - 1)}…`
 }
 
+let lastSplitKey = ''
+let lastSplitResult = []
+
 /**
  * Split verse text into readable word-bounded chunks for Stream Deck buttons.
+ * Memoized for the most recent (text, maxChars) to avoid redundant regex passes across strip slots.
  * @param {string} text
  * @param {number} [maxChars=55]
  * @returns {string[]}
@@ -177,6 +181,9 @@ function splitVerseIntoChunks(text, maxChars = 55) {
 	const cleaned = String(text || '').replace(/\s+/g, ' ').trim()
 	if (!cleaned) return []
 	const limit = Math.max(20, Math.min(200, Number(maxChars) || 55))
+	const memoKey = `${limit}|${cleaned}`
+	if (memoKey === lastSplitKey) return lastSplitResult
+
 	const words = cleaned.split(' ')
 	const chunks = []
 	let current = ''
@@ -191,6 +198,8 @@ function splitVerseIntoChunks(text, maxChars = 55) {
 		}
 	}
 	if (current) chunks.push(current)
+	lastSplitKey = memoKey
+	lastSplitResult = chunks
 	return chunks
 }
 

@@ -199,6 +199,7 @@ class BibleShowApiClient {
 		this.timeoutMs = timeoutMs
 		this.token = ''
 		this.chapterCache = new Map() // key: "VER:USFM:CH" -> {verses: Map, count: number}
+		this.agent = new http.Agent({ keepAlive: true, maxSockets: 4, keepAliveMsecs: 15000 })
 		this.sseReq = null
 		this.sseStopped = true
 		this.sseRetryTimer = null
@@ -252,6 +253,7 @@ class BibleShowApiClient {
 					path: `/api/v1${apiPath}`,
 					method,
 					headers,
+					agent: this.agent,
 					timeout: this.timeoutMs,
 				},
 				(res) => {
@@ -541,6 +543,17 @@ class BibleShowApiClient {
 				// ignore
 			}
 			this.sseReq = null
+		}
+	}
+
+	destroy() {
+		this.stopSse()
+		if (this.agent) {
+			try {
+				this.agent.destroy()
+			} catch {
+				// ignore
+			}
 		}
 	}
 }
