@@ -416,7 +416,7 @@ class BibleShowApiClient {
 		}
 
 		this.chapterCache.set(key, entry)
-		if (this.chapterCache.size > 40) {
+		if (this.chapterCache.size > 120) {
 			const oldestKey = this.chapterCache.keys().next().value
 			this.chapterCache.delete(oldestKey)
 		}

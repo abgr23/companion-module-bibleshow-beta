@@ -330,13 +330,32 @@ function getFeedbacks(instance) {
 					min: 1,
 					max: HISTORY_SLOTS,
 				},
+				{
+					type: 'checkbox',
+					id: 'showVerseText',
+					label: 'Show Verse Text Inside Button',
+					default: true,
+				},
+				{
+					type: 'number',
+					id: 'snippetChars',
+					label: 'Max Verse Characters',
+					default: 48,
+					min: 16,
+					max: 120,
+					isVisible: (opts) => opts.showVerseText !== false,
+				},
 			],
 			callback: (feedback) => {
 				const info = getHistorySlotInfo(
 					instance,
 					Number(feedback.options.slot) || 1,
 					formatBookLabel,
-					adjustFontSize
+					adjustFontSize,
+					{
+						showVerseText: feedback.options.showVerseText !== false,
+						snippetChars: Number(feedback.options.snippetChars) || 48,
+					}
 				)
 				return {
 					text: info.text,
@@ -371,13 +390,33 @@ function getFeedbacks(instance) {
 					min: 1,
 					max: TSK_SLOTS,
 				},
+				{
+					type: 'checkbox',
+					id: 'showVerseText',
+					label: 'Show Verse Text Inside Button',
+					default: true,
+				},
+				{
+					type: 'number',
+					id: 'snippetChars',
+					label: 'Max Verse Characters',
+					default: 48,
+					min: 16,
+					max: 120,
+					isVisible: (opts) => opts.showVerseText !== false,
+				},
 			],
 			callback: (feedback) => {
 				const info = getTskSlotInfo(
 					instance,
 					Number(feedback.options.slot) || 1,
 					formatBookLabel,
-					adjustFontSize
+					adjustFontSize,
+					undefined,
+					{
+						showVerseText: feedback.options.showVerseText !== false,
+						snippetChars: Number(feedback.options.snippetChars) || 48,
+					}
 				)
 				return {
 					text: info.text,

@@ -17,8 +17,8 @@ const {
 	parseSseChunks,
 	resolveVersionId,
 } = require('../src/client')
-const { getCrossReferences, loadTskDatabase, splitVerseIntoChunks, getTskVerseDisplayInfo, getTskVerseChunkSlotInfo } = require('../src/tsk')
-const { pushHistoryItem, getHistoryTotalPages } = require('../src/history')
+const { getCrossReferences, loadTskDatabase, splitVerseIntoChunks, getTskVerseDisplayInfo, getTskVerseChunkSlotInfo, getTskSlotInfo } = require('../src/tsk')
+const { pushHistoryItem, getHistoryTotalPages, getHistorySlotInfo } = require('../src/history')
 
 async function run() {
 	// 1. USFM round-trip for all 66 books
@@ -196,6 +196,32 @@ async function run() {
 	assert.ok(!s2.text.startsWith('யோவா 3:16'), 'Only slot 1 should have the reference header')
 	assert.strictEqual(s7.empty, true, 'Unused trailing strip button should be empty')
 	assert.strictEqual(s1.bgcolor, s2.bgcolor, 'Active strip buttons should share tally color')
+
+	// 7d. All TSK & History slot buttons auto-show cached verse snippet with reference (without clicking!)
+	const cacheClient = {
+		getCachedVerseText: (ver, usfm, ch, vs) => {
+			if (usfm === 'ROM' && ch === 5 && vs === 8) {
+				return { text: 'But God commendeth his love toward us, in that, while we were yet sinners, Christ died for us.', count: 21 }
+			}
+			return null
+		},
+	}
+	const slotInst = {
+		config: { defaultVersion: '' },
+		client: cacheClient,
+		state: { primary: 'KJV1769', version: 'KJV1769', book: 43, chapter: 3, verse: 16, state: 'idle' },
+		tsk: { page: 0, pageSize: 14 },
+		currentTskRefs: [{ book: 45, chapter: 5, verse: 8, endVerse: 0 }],
+		history: [{ version: 'KJV1769', book: 45, chapter: 5, verse: 8 }],
+		historyPage: 0,
+	}
+	const tskSlot = getTskSlotInfo(slotInst, 1, () => 'Rom', () => '14', 14, { showVerseText: true, snippetChars: 48 })
+	assert.ok(tskSlot.text.startsWith('Rom 5:8\nBut God commendeth'), `Unexpected TSK slot text: ${tskSlot.text}`)
+	assert.ok(tskSlot.text.endsWith('…'), 'Long snippet should truncate with ellipsis on word boundary')
+	assert.strictEqual(tskSlot.size, 'auto')
+	const histSlot = getHistorySlotInfo(slotInst, 1, () => 'Rom', () => '14', { showVerseText: true, snippetChars: 48 })
+	assert.ok(histSlot.text.startsWith('Rom 5:8\nBut God commendeth'), `Unexpected History slot text: ${histSlot.text}`)
+	assert.strictEqual(histSlot.size, 'auto')
 
 	// 8. Mock HTTP server testing PIN auth, retry, errors, and chapter LRU cache
 	let chapterHits = 0

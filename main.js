@@ -44,6 +44,10 @@ class BibleShowBetaInstance extends InstanceBase {
 		this.pollTimer = null
 		this.pollInFlight = false
 		this.chapterFetchKey = ''
+		this.prefetchQueue = []
+		this.prefetchSet = new Set()
+		this.prefetchTimer = null
+		this.prefetchActive = false
 		this.connected = false
 		this.sseConnected = false
 		this.serverInfo = {}
@@ -133,6 +137,8 @@ class BibleShowBetaInstance extends InstanceBase {
 
 		this.updateStatus(InstanceStatus.Connecting)
 		await this.connectAndSync()
+		this.prefetchVisibleHistorySlots()
+		this.prefetchVisibleTskSlots()
 	}
 
 	async configUpdated(config) {
@@ -144,16 +150,20 @@ class BibleShowBetaInstance extends InstanceBase {
 			this.historyPage = 0
 		}
 		this.stopPolling()
+		this.clearPrefetchQueue()
 		this.client.stopSse()
 		this.sseConnected = false
 		this.booksByVersion.clear()
 		this.updateClientConfig()
 		this.updateStatus(InstanceStatus.Connecting)
 		await this.connectAndSync()
+		this.prefetchVisibleHistorySlots()
+		this.prefetchVisibleTskSlots()
 	}
 
 	async destroy() {
 		this.stopPolling()
+		this.clearPrefetchQueue()
 		this.client.stopSse()
 		this.sseConnected = false
 		if (this.historySavedTimer) {
@@ -253,6 +263,97 @@ class BibleShowBetaInstance extends InstanceBase {
 		if (this.pollTimer) {
 			clearInterval(this.pollTimer)
 			this.pollTimer = null
+		}
+	}
+
+	clearPrefetchQueue() {
+		this.prefetchQueue = []
+		this.prefetchSet.clear()
+		if (this.prefetchTimer) {
+			clearTimeout(this.prefetchTimer)
+			this.prefetchTimer = null
+		}
+		this.prefetchActive = false
+	}
+
+	enqueueChapterPrefetch(versionId, usfm, chapter) {
+		if (this.config.fetchVerseText === false) return
+		const vid = String(versionId || '').trim()
+		const code = String(usfm || '').trim().toUpperCase()
+		const ch = Number(chapter) || 0
+		if (!vid || !code || ch <= 0) return
+		const key = `${vid}:${code}:${ch}`
+		if (this.client.chapterCache.has(key) || this.prefetchSet.has(key)) return
+		this.prefetchSet.add(key)
+		this.prefetchQueue.push({ versionId: vid, usfm: code, chapter: ch, key })
+		this.schedulePrefetch(50)
+	}
+
+	schedulePrefetch(delayMs = 400) {
+		if (this.prefetchTimer || this.prefetchActive || this.prefetchQueue.length === 0) return
+		this.prefetchTimer = setTimeout(() => {
+			this.prefetchTimer = null
+			this.runNextPrefetch()
+		}, delayMs)
+	}
+
+	async runNextPrefetch() {
+		if (this.prefetchActive || this.prefetchQueue.length === 0) return
+		const job = this.prefetchQueue.shift()
+		if (!job) return
+		this.prefetchSet.delete(job.key)
+		if (this.client.chapterCache.has(job.key)) {
+			this.schedulePrefetch(0)
+			return
+		}
+		this.prefetchActive = true
+		let nextDelay = 400 // <= 25 req / 10s (strictly below API v1's 30 req / 10s limit)
+		try {
+			await this.client.getChapter(job.versionId, job.usfm, job.chapter)
+			this.setVariableValues(getVariableValues(this))
+			this.checkFeedbacks('tsk_slot', 'history_slot', 'tsk_verse_display')
+		} catch (err) {
+			if (err && (err.code === 'rate_limited' || err.status === 429)) {
+				nextDelay = 2500
+				// Re-queue once at the front after backing off
+				if (!this.prefetchSet.has(job.key)) {
+					this.prefetchSet.add(job.key)
+					this.prefetchQueue.unshift(job)
+				}
+			} else {
+				this.log('debug', `Prefetch skipped (${job.key}): ${err.message}`)
+			}
+		} finally {
+			this.prefetchActive = false
+			if (this.prefetchQueue.length > 0) {
+				this.schedulePrefetch(nextDelay)
+			}
+		}
+	}
+
+	prefetchVisibleTskSlots() {
+		if (this.config.fetchVerseText === false) return
+		const refs = this.currentTskRefs || []
+		const pageSize = (this.tsk && this.tsk.pageSize) || TSK_SLOTS
+		const start = ((this.tsk && this.tsk.page) || 0) * pageSize
+		const ver = getEffectiveVersion(this, '')
+		if (!ver) return
+		for (let i = start; i < Math.min(refs.length, start + pageSize); i++) {
+			const r = refs[i]
+			const usfm = bookNumToUsfm(r.book)
+			if (usfm) this.enqueueChapterPrefetch(ver, usfm, r.chapter)
+		}
+	}
+
+	prefetchVisibleHistorySlots() {
+		if (this.config.fetchVerseText === false) return
+		const items = this.history || []
+		const start = (this.historyPage || 0) * 14
+		for (let i = start; i < Math.min(items.length, start + 14); i++) {
+			const item = items[i]
+			const ver = item.version ? resolveVersionId(item.version, this.versionList) : getEffectiveVersion(this, '')
+			const usfm = bookNumToUsfm(item.book)
+			if (ver && usfm) this.enqueueChapterPrefetch(ver, usfm, item.chapter)
 		}
 	}
 
@@ -384,6 +485,7 @@ class BibleShowBetaInstance extends InstanceBase {
 			const tskKey = `${normalized.book}:${normalized.chapter}:${normalized.verse}`
 			if (tskKey !== this.tsk.lastKey) {
 				this.setTskSource(normalized.book, normalized.chapter, normalized.verse, false)
+				this.prefetchVisibleTskSlots()
 			}
 			// Keep TSK verse display synced to active verse when not pinned
 			this.tsk.selectedBook = normalized.book
@@ -527,6 +629,7 @@ class BibleShowBetaInstance extends InstanceBase {
 		if (next < 0) next = total - 1
 		if (next >= total) next = 0
 		this.historyPage = next
+		this.prefetchVisibleHistorySlots()
 		this.updatePickerUI()
 	}
 
@@ -656,6 +759,7 @@ class BibleShowBetaInstance extends InstanceBase {
 			this.tsk.selectedText = this.state.verseText || ''
 			this.tsk.textChunk = 0
 			this.tsk.stripPage = 0
+			this.prefetchVisibleTskSlots()
 		}
 		this.updatePickerUI()
 	}
@@ -677,6 +781,7 @@ class BibleShowBetaInstance extends InstanceBase {
 		if (next < 0) next = total - 1
 		if (next >= total) next = 0
 		this.tsk.page = next
+		this.prefetchVisibleTskSlots()
 		this.updatePickerUI()
 	}
 

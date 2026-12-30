@@ -4,6 +4,7 @@ const fs = require('fs')
 const path = require('path')
 const zlib = require('zlib')
 const { combineRgb } = require('@companion-module/base')
+const { bookNumToUsfm } = require('./books')
 
 const TSK_SLOTS = 14
 const TSK_VERSE_CHUNK_SLOTS = 7
@@ -76,7 +77,7 @@ function getTskTotalPages(refs, pageSize = TSK_SLOTS) {
 	return Math.max(1, Math.ceil((refs ? refs.length : 0) / size))
 }
 
-function getTskSlotInfo(instance, slotIndex, formatBookLabel, adjustFontSize, pageSizeOverride) {
+function getTskSlotInfo(instance, slotIndex, formatBookLabel, adjustFontSize, pageSizeOverride, opts = {}) {
 	const refs = instance.currentTskRefs || []
 	const pageSize = Math.max(1, Number(pageSizeOverride) || (instance.tsk && Number(instance.tsk.pageSize)) || TSK_SLOTS)
 	const idx = ((instance.tsk && instance.tsk.page) || 0) * pageSize + (Number(slotIndex) - 1)
@@ -94,7 +95,24 @@ function getTskSlotInfo(instance, slotIndex, formatBookLabel, adjustFontSize, pa
 	const ref = refs[idx]
 	const bookLabel = formatBookLabel(instance, ref.book)
 	const verseStr = ref.endVerse > ref.verse ? `${ref.verse}-${ref.endVerse}` : `${ref.verse}`
-	const text = `${bookLabel}\n${ref.chapter}:${verseStr}`
+	const header = `${bookLabel} ${ref.chapter}:${verseStr}`
+
+	const showVerseText = opts.showVerseText !== false
+	const snippetChars = Math.max(16, Math.min(120, Number(opts.snippetChars) || 48))
+	let snippet = ''
+	if (showVerseText && instance.client && typeof instance.client.getCachedVerseText === 'function') {
+		const ver =
+			(instance.config && instance.config.defaultVersion && instance.config.defaultVersion.trim()) ||
+			(instance.state && (instance.state.primary || instance.state.version)) ||
+			''
+		const usfm = bookNumToUsfm(ref.book)
+		const cached = ver && usfm ? instance.client.getCachedVerseText(ver, usfm, ref.chapter, ref.verse) : null
+		if (cached && cached.text) {
+			snippet = formatVerseSnippet(cached.text, snippetChars)
+		}
+	}
+
+	const text = snippet ? `${header}\n${snippet}` : `${bookLabel}\n${ref.chapter}:${verseStr}`
 
 	const isLiveMatch =
 		instance.state.book === ref.book &&
@@ -115,7 +133,7 @@ function getTskSlotInfo(instance, slotIndex, formatBookLabel, adjustFontSize, pa
 		empty: false,
 		ref,
 		text,
-		size: adjustFontSize(instance, '14'),
+		size: snippet ? 'auto' : adjustFontSize(instance, '14'),
 		bgcolor,
 		color,
 	}
@@ -126,6 +144,27 @@ function getTskSlotInfo(instance, slotIndex, formatBookLabel, adjustFontSize, pa
  */
 function visualLength(str) {
 	return String(str || '').replace(/\p{M}/gu, '').length
+}
+
+/**
+ * Truncate verse text cleanly at a word boundary for display inside a Stream Deck button.
+ * @param {string} text
+ * @param {number} [maxChars=48]
+ * @returns {string}
+ */
+function formatVerseSnippet(text, maxChars = 48) {
+	const cleaned = String(text || '').replace(/\s+/g, ' ').trim()
+	if (!cleaned) return ''
+	const limit = Math.max(16, Math.min(120, Number(maxChars) || 48))
+	if (visualLength(cleaned) <= limit) return cleaned
+	const words = cleaned.split(' ')
+	let out = ''
+	for (const word of words) {
+		const cand = out ? `${out} ${word}` : word
+		if (out && visualLength(cand) > limit - 1) break
+		out = cand
+	}
+	return out ? `${out}…` : `${cleaned.slice(0, limit - 1)}…`
 }
 
 /**
@@ -335,6 +374,7 @@ module.exports = {
 	getTskTotalPages,
 	getTskSlotInfo,
 	visualLength,
+	formatVerseSnippet,
 	splitVerseIntoChunks,
 	getTskVerseDisplayInfo,
 	getTskVerseChunkSlotInfo,
