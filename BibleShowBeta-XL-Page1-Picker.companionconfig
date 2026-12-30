@@ -1,9 +1,9 @@
 {
   "version": 6,
   "type": "page",
-  "oldPageNumber": 34,
+  "oldPageNumber": 51,
   "page": {
-    "name": "BibleShow Beta Picker",
+    "name": "Bible Show Beta Picker",
     "controls": {
       "0": {
         "0": {
@@ -362,7 +362,7 @@
                     "action": "set_page",
                     "options": {
                       "surfaceId": "self",
-                      "page": 35
+                      "page": 52
                     }
                   }
                 ],
@@ -754,7 +754,7 @@
                     "action": "set_page",
                     "options": {
                       "surfaceId": "self",
-                      "page": 36
+                      "page": 53
                     }
                   }
                 ],

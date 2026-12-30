@@ -12,10 +12,10 @@ Designed to run **side-by-side** with the legacy `bibleshow` module (port `8282`
 - **Live Localized Books & Verse Text** — uses `/api/v1/books` (66 verified USFM codes) and LRU-cached `/api/v1/chapter` (`<j>...</j>` markup stripped).
 - **Custom API v1 Command** — send any future command (`POST /api/v1/commands/<name>` + JSON body) without waiting for a module update.
 - **Stream Deck XL Workflows** — dynamic 14-slot **Picker**, persistent **History** (`~/.bibleshow-beta-companion-history.json`), and offline **TSK Cross-References** (bundled `data/tsk_refs.json.gz`).
-- **Ready-to-Import XL Pages** (Pages 34–36 so they don't overwrite legacy Pages 31–33):
-  - `BibleShowBeta-XL-Page1-Picker.companionconfig`
-  - `BibleShowBeta-XL-Page2-History.companionconfig`
-  - `BibleShowBeta-XL-Page3-TSK.companionconfig`
+- **Ready-to-import XL Pages** (Pages 51–53 so they don't overwrite legacy Pages 31–33):
+  - `BibleShowBeta-XL-Page1-Picker.companionconfig` (`Bible Show Beta Picker`)
+  - `BibleShowBeta-XL-Page2-History.companionconfig` (`Bible Show Beta History`)
+  - `BibleShowBeta-XL-Page3-TSK.companionconfig` (`Bible Show Beta TSK`)
 
 ## Installing in Bitfocus Companion
 1. In Companion Web UI → **Modules** → **Import module package** (top right) → select `bibleshow-beta-2.0.0-beta.1.tgz`.
