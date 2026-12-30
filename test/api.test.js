@@ -19,6 +19,7 @@ const {
 } = require('../src/client')
 const { getCrossReferences, loadTskDatabase, splitVerseIntoChunks, getTskVerseDisplayInfo, getTskVerseChunkSlotInfo, getTskSlotInfo } = require('../src/tsk')
 const { pushHistoryItem, getHistoryTotalPages, getHistorySlotInfo } = require('../src/history')
+const { getSlotInfo } = require('../src/picker')
 
 async function run() {
 	// 1. USFM round-trip for all 66 books
@@ -222,6 +223,20 @@ async function run() {
 	const histSlot = getHistorySlotInfo(slotInst, 1, () => 'Rom', () => '14', { showVerseText: true, snippetChars: 48 })
 	assert.ok(histSlot.text.startsWith('Rom 5:8\nBut God commendeth'), `Unexpected History slot text: ${histSlot.text}`)
 	assert.strictEqual(histSlot.size, 'auto')
+
+	// 7e. Picker verses mode auto-shows cached verse snippet inside every verse button
+	const pickerInst = {
+		config: { defaultVersion: '' },
+		client: cacheClient,
+		state: { primary: 'KJV1769', version: 'KJV1769', book: 45, chapter: 5, verse: 8, state: 'preview', verseCount: 21 },
+		picker: { mode: 'verses', page: 0, selectedBook: 45, selectedChapter: 5, tapMode: 'show' },
+		fontOffset: 0,
+	}
+	const pv8 = getSlotInfo(pickerInst, 8, { showVerseText: true, snippetChars: 40 })
+	assert.ok(pv8.text.startsWith('8\nBut God commendeth'), `Unexpected picker verse text: ${pv8.text}`)
+	assert.strictEqual(pv8.size, 'auto')
+	const pv1 = getSlotInfo(pickerInst, 1, { showVerseText: true, snippetChars: 40 })
+	assert.strictEqual(pv1.text, '1', 'Uncached verse should cleanly show just its verse number')
 
 	// 8. Mock HTTP server testing PIN auth, retry, errors, and chapter LRU cache
 	let chapterHits = 0

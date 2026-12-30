@@ -4,6 +4,7 @@ const { combineRgb } = require('@companion-module/base')
 const { STANDARD_BOOKS, getBookByNum, bookNumToUsfm } = require('./books')
 const { TAMIL_BOOK_LABELS } = require('./tam_books')
 const { getChapterCount, getVerseCount } = require('./verse_counts')
+const { formatVerseSnippet } = require('./tsk')
 
 const PICKER_SLOTS = 14 // 2 rows × 7 columns on Stream Deck XL
 const FONT_STEPS = ['14', '16', '18', '24', '30', '44']
@@ -209,7 +210,7 @@ function ensurePickerFocusPage(instance, itemNumber) {
 	clampPickerPage(instance)
 }
 
-function getSlotInfo(instance, slotIndex) {
+function getSlotInfo(instance, slotIndex, opts = {}) {
 	const p = instance.picker
 	const idx = p.page * PICKER_SLOTS + (Number(slotIndex) - 1)
 	const total = getPickerTotalItems(instance)
@@ -302,11 +303,26 @@ function getSlotInfo(instance, slotIndex) {
 		bgcolor = combineRgb(140, 0, 160)
 	}
 
+	const showVerseText = opts.showVerseText !== false
+	const snippetChars = Math.max(16, Math.min(120, Number(opts.snippetChars) || 40))
+	let snippet = ''
+	if (showVerseText && instance.client && typeof instance.client.getCachedVerseText === 'function') {
+		const ver =
+			(instance.config && instance.config.defaultVersion && instance.config.defaultVersion.trim()) ||
+			(instance.state && (instance.state.primary || instance.state.version)) ||
+			''
+		const usfm = bookNumToUsfm(p.selectedBook)
+		const cached = ver && usfm ? instance.client.getCachedVerseText(ver, usfm, p.selectedChapter, verse) : null
+		if (cached && cached.text) {
+			snippet = formatVerseSnippet(cached.text, snippetChars)
+		}
+	}
+
 	return {
 		empty: false,
 		value: verse,
-		text: String(verse),
-		size: adjustFontSize(instance, '24'),
+		text: snippet ? `${verse}\n${snippet}` : String(verse),
+		size: snippet ? 'auto' : adjustFontSize(instance, '24'),
 		bgcolor,
 		color,
 	}

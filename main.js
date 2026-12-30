@@ -311,7 +311,7 @@ class BibleShowBetaInstance extends InstanceBase {
 		try {
 			await this.client.getChapter(job.versionId, job.usfm, job.chapter)
 			this.setVariableValues(getVariableValues(this))
-			this.checkFeedbacks('tsk_slot', 'history_slot', 'tsk_verse_display')
+			this.checkFeedbacks('picker_slot', 'tsk_slot', 'history_slot', 'tsk_verse_display')
 		} catch (err) {
 			if (err && (err.code === 'rate_limited' || err.status === 429)) {
 				nextDelay = 2500
@@ -354,6 +354,17 @@ class BibleShowBetaInstance extends InstanceBase {
 			const ver = item.version ? resolveVersionId(item.version, this.versionList) : getEffectiveVersion(this, '')
 			const usfm = bookNumToUsfm(item.book)
 			if (ver && usfm) this.enqueueChapterPrefetch(ver, usfm, item.chapter)
+		}
+	}
+
+	prefetchPickerChapter() {
+		if (this.config.fetchVerseText === false) return
+		if (!this.picker || this.picker.mode !== 'verses') return
+		const ver = getEffectiveVersion(this, '')
+		const usfm = bookNumToUsfm(this.picker.selectedBook)
+		const ch = Number(this.picker.selectedChapter) || 0
+		if (ver && usfm && ch > 0) {
+			this.enqueueChapterPrefetch(ver, usfm, ch)
 		}
 	}
 
@@ -831,6 +842,7 @@ class BibleShowBetaInstance extends InstanceBase {
 					? this.state.verse
 					: 1
 			ensurePickerFocusPage(this, focusVerse)
+			this.prefetchPickerChapter()
 		}
 		this.updatePickerUI()
 	}
@@ -876,6 +888,7 @@ class BibleShowBetaInstance extends InstanceBase {
 			this.picker.selectedChapter = info.value
 			this.picker.mode = 'verses'
 			this.picker.page = 0
+			this.prefetchPickerChapter()
 			this.updatePickerUI()
 			return
 		}

@@ -271,9 +271,27 @@ function getFeedbacks(instance) {
 					min: 1,
 					max: PICKER_SLOTS,
 				},
+				{
+					type: 'checkbox',
+					id: 'showVerseText',
+					label: 'Show Verse Text Inside Buttons (Verses Mode)',
+					default: true,
+				},
+				{
+					type: 'number',
+					id: 'snippetChars',
+					label: 'Max Verse Characters',
+					default: 40,
+					min: 16,
+					max: 120,
+					isVisible: (opts) => opts.showVerseText !== false,
+				},
 			],
 			callback: (feedback) => {
-				const info = getSlotInfo(instance, Number(feedback.options.slot) || 1)
+				const info = getSlotInfo(instance, Number(feedback.options.slot) || 1, {
+					showVerseText: feedback.options.showVerseText !== false,
+					snippetChars: Number(feedback.options.snippetChars) || 40,
+				})
 				return {
 					text: info.text,
 					size: info.size,
