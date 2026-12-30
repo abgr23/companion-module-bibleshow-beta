@@ -17,7 +17,7 @@ const {
 	parseSseChunks,
 	resolveVersionId,
 } = require('../src/client')
-const { getCrossReferences, loadTskDatabase, splitVerseIntoChunks, getTskVerseDisplayInfo } = require('../src/tsk')
+const { getCrossReferences, loadTskDatabase, splitVerseIntoChunks, getTskVerseDisplayInfo, getTskVerseChunkSlotInfo } = require('../src/tsk')
 const { pushHistoryItem, getHistoryTotalPages } = require('../src/history')
 
 async function run() {
@@ -175,6 +175,27 @@ async function run() {
 	assert.strictEqual(disp.page, 1)
 	assert.strictEqual(disp.totalPages, 2)
 	assert.ok(disp.text.startsWith('Rom 5:8 (1/2)\nBut God'))
+
+	// 7c. Multi-button panoramic TSK verse reader strip
+	const stripInst = {
+		tsk: {
+			selectedBook: 43,
+			selectedChapter: 3,
+			selectedVerse: 16,
+			selectedText: 'தேவன், தம்முடைய ஒரேபேறான குமாரனை விசுவாசிக்கிறவன் எவனோ அவன் கெட்டுப்போகாமல் நித்தியஜீவனை அடையும்படிக்கு, அவரைத் தந்தருளி, இவ்வளவாய் உலகத்தில் அன்பு கூர்ந்தார்.',
+			stripPage: 0,
+		},
+		state: { book: 43, chapter: 3, verse: 16, state: 'showing' },
+	}
+	const s1 = getTskVerseChunkSlotInfo(stripInst, 1, () => 'யோவா', { slotsPerPage: 7, maxChars: 38 })
+	const s2 = getTskVerseChunkSlotInfo(stripInst, 2, () => 'யோவா', { slotsPerPage: 7, maxChars: 38 })
+	const s7 = getTskVerseChunkSlotInfo(stripInst, 7, () => 'யோவா', { slotsPerPage: 7, maxChars: 38 })
+	assert.strictEqual(s1.empty, false)
+	assert.ok(s1.text.startsWith('யோவா 3:16\nதேவன்'))
+	assert.strictEqual(s2.empty, false)
+	assert.ok(!s2.text.startsWith('யோவா 3:16'), 'Only slot 1 should have the reference header')
+	assert.strictEqual(s7.empty, true, 'Unused trailing strip button should be empty')
+	assert.strictEqual(s1.bgcolor, s2.bgcolor, 'Active strip buttons should share tally color')
 
 	// 8. Mock HTTP server testing PIN auth, retry, errors, and chapter LRU cache
 	let chapterHits = 0

@@ -1,6 +1,6 @@
 {
 	"name": "companion-module-bibleshow-beta",
-	"version": "2.0.0-beta.2",
+	"version": "2.0.0-beta.3",
 	"description": "Beta Bitfocus Companion module for BibleShow 5.5+ HTTP API v1 (default port 28283)",
 	"main": "main.js",
 	"scripts": {

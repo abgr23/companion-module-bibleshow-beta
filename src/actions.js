@@ -676,18 +676,36 @@ function getActions(instance) {
 		tsk_prev_page: {
 			name: 'TSK: Previous Page',
 			description: 'Show previous page of TSK cross-references',
-			options: [],
-			callback: async () => {
-				instance.stepTskPage(-1)
+			options: [
+				{
+					type: 'number',
+					id: 'pageSize',
+					label: 'Refs per Page (0 = keep current / 14)',
+					default: 0,
+					min: 0,
+					max: TSK_SLOTS,
+				},
+			],
+			callback: async (event) => {
+				instance.stepTskPage(-1, Number(event.options.pageSize) || 0)
 			},
 		},
 
 		tsk_next_page: {
 			name: 'TSK: Next Page',
 			description: 'Show next page of TSK cross-references',
-			options: [],
-			callback: async () => {
-				instance.stepTskPage(1)
+			options: [
+				{
+					type: 'number',
+					id: 'pageSize',
+					label: 'Refs per Page (0 = keep current / 14)',
+					default: 0,
+					min: 0,
+					max: TSK_SLOTS,
+				},
+			],
+			callback: async (event) => {
+				instance.stepTskPage(1, Number(event.options.pageSize) || 0)
 			},
 		},
 
@@ -770,6 +788,32 @@ function getActions(instance) {
 			options: [],
 			callback: async () => {
 				await instance.showSelectedTskVerse()
+			},
+		},
+
+		tsk_strip_next_page: {
+			name: 'TSK Verse Strip: Next Strip Page',
+			description: 'When a verse spans more than 7 buttons, advance the multi-button verse strip to the next set of chunks',
+			options: [
+				{
+					type: 'number',
+					id: 'slotsPerPage',
+					label: 'Strip Buttons per Page',
+					default: 7,
+					min: 1,
+					max: 14,
+				},
+				{
+					type: 'number',
+					id: 'maxChars',
+					label: 'Characters per Button',
+					default: 38,
+					min: 15,
+					max: 120,
+				},
+			],
+			callback: async (event) => {
+				instance.stepTskStripPage(1, Number(event.options.slotsPerPage) || 7, Number(event.options.maxChars) || 38)
 			},
 		},
 

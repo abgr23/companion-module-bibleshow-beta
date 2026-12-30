@@ -6,6 +6,7 @@ const zlib = require('zlib')
 const { combineRgb } = require('@companion-module/base')
 
 const TSK_SLOTS = 14
+const TSK_VERSE_CHUNK_SLOTS = 7
 let tskCache = null
 let tskLoadError = null
 
@@ -70,13 +71,15 @@ function getCrossReferences(book, chapter, verse, log) {
 	return raw.map(parseTskEntry).filter(Boolean)
 }
 
-function getTskTotalPages(refs) {
-	return Math.max(1, Math.ceil((refs ? refs.length : 0) / TSK_SLOTS))
+function getTskTotalPages(refs, pageSize = TSK_SLOTS) {
+	const size = Math.max(1, Number(pageSize) || TSK_SLOTS)
+	return Math.max(1, Math.ceil((refs ? refs.length : 0) / size))
 }
 
-function getTskSlotInfo(instance, slotIndex, formatBookLabel, adjustFontSize) {
+function getTskSlotInfo(instance, slotIndex, formatBookLabel, adjustFontSize, pageSizeOverride) {
 	const refs = instance.currentTskRefs || []
-	const idx = (instance.tsk.page || 0) * TSK_SLOTS + (Number(slotIndex) - 1)
+	const pageSize = Math.max(1, Number(pageSizeOverride) || (instance.tsk && Number(instance.tsk.pageSize)) || TSK_SLOTS)
+	const idx = ((instance.tsk && instance.tsk.page) || 0) * pageSize + (Number(slotIndex) - 1)
 	if (idx < 0 || idx >= refs.length) {
 		return {
 			empty: true,
@@ -223,8 +226,109 @@ function getTskVerseDisplayInfo(instance, formatBookLabel, { mode = 'chunk', sou
 	}
 }
 
+/**
+ * Build display text, font size, and tally colors for one slot (1..N) of a multi-button
+ * panoramic TSK verse reader strip (e.g. 7 buttons across a Stream Deck XL row).
+ */
+function getTskVerseChunkSlotInfo(
+	instance,
+	slotIndex,
+	formatBookLabel,
+	{ slotsPerPage = TSK_VERSE_CHUNK_SLOTS, maxChars = 38, source = 'selected', showRefOnFirst = true } = {}
+) {
+	const tsk = instance.tsk || {}
+	const state = instance.state || {}
+
+	const useSource = source === 'pinned'
+	const book = useSource ? tsk.sourceBook || state.book || 0 : tsk.selectedBook || state.book || 0
+	const chapter = useSource ? tsk.sourceChapter || state.chapter || 0 : tsk.selectedChapter || state.chapter || 0
+	const verse = useSource ? tsk.sourceVerse || state.verse || 0 : tsk.selectedVerse || state.verse || 0
+	const text = useSource
+		? tsk.sourceText || (book === state.book && chapter === state.chapter && verse === state.verse ? state.verseText || '' : '')
+		: tsk.selectedText || (book === state.book && chapter === state.chapter && verse === state.verse ? state.verseText || '' : '')
+
+	const refLabel = book && chapter && verse ? `${formatBookLabel(instance, book)} ${chapter}:${verse}` : ''
+	const sizePerPage = Math.max(1, Number(slotsPerPage) || TSK_VERSE_CHUNK_SLOTS)
+	const chunks = splitVerseIntoChunks(text, maxChars)
+	const totalStripPages = Math.max(1, Math.ceil(chunks.length / sizePerPage))
+	const stripPage = Math.max(0, Math.min(totalStripPages - 1, Number(tsk.stripPage) || 0))
+	const slot = Math.max(1, Number(slotIndex) || 1)
+	const chunkIdx = stripPage * sizePerPage + (slot - 1)
+	const chunkText = chunks[chunkIdx] || ''
+
+	const isMatch = book > 0 && state.book === book && state.chapter === chapter && state.verse === verse
+	let activeBg = combineRgb(30, 44, 72)
+	if (isMatch && state.state === 'showing') activeBg = combineRgb(190, 0, 0)
+	else if (isMatch && state.state === 'frozen') activeBg = combineRgb(0, 135, 175)
+	else if (isMatch && state.state === 'preview') activeBg = combineRgb(0, 118, 52)
+
+	// Empty state (no verse loaded yet)
+	if (!text && !refLabel) {
+		return {
+			empty: true,
+			text: '',
+			chunkText: '',
+			refLabel: '',
+			stripPage: 1,
+			totalStripPages: 1,
+			size: '14',
+			bgcolor: combineRgb(18, 20, 28),
+			color: combineRgb(90, 95, 110),
+		}
+	}
+
+	// Still loading chapter text from API
+	if (!text && refLabel) {
+		return {
+			empty: slot !== 1,
+			text: slot === 1 ? `${refLabel}\n(loading...)` : '',
+			chunkText: '',
+			refLabel,
+			stripPage: 1,
+			totalStripPages: 1,
+			size: '14',
+			bgcolor: slot === 1 ? activeBg : combineRgb(18, 20, 28),
+			color: slot === 1 ? combineRgb(230, 235, 245) : combineRgb(90, 95, 110),
+		}
+	}
+
+	// Trailing unused button in the strip
+	if (!chunkText) {
+		return {
+			empty: true,
+			text: '',
+			chunkText: '',
+			refLabel,
+			stripPage: stripPage + 1,
+			totalStripPages,
+			size: '14',
+			bgcolor: combineRgb(18, 20, 28),
+			color: combineRgb(90, 95, 110),
+		}
+	}
+
+	let label = chunkText
+	if (slot === 1 && showRefOnFirst && refLabel) {
+		const header = totalStripPages > 1 ? `${refLabel} (${stripPage + 1}/${totalStripPages})` : refLabel
+		label = `${header}\n${chunkText}`
+	}
+
+	return {
+		empty: false,
+		text: label,
+		chunkText,
+		refLabel,
+		stripPage: stripPage + 1,
+		totalStripPages,
+		size: 'auto',
+		bgcolor: activeBg,
+		color: combineRgb(255, 255, 255),
+	}
+}
+
 module.exports = {
 	TSK_SLOTS,
+	TSK_VERSE_CHUNK_SLOTS,
 	loadTskDatabase,
 	parseTskEntry,
 	getCrossReferences,
@@ -233,4 +337,5 @@ module.exports = {
 	visualLength,
 	splitVerseIntoChunks,
 	getTskVerseDisplayInfo,
+	getTskVerseChunkSlotInfo,
 }

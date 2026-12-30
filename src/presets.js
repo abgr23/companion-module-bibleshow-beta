@@ -3,7 +3,7 @@
 const { combineRgb } = require('@companion-module/base')
 const { PICKER_SLOTS } = require('./picker')
 const { HISTORY_SLOTS } = require('./history')
-const { TSK_SLOTS } = require('./tsk')
+const { TSK_SLOTS, TSK_VERSE_CHUNK_SLOTS } = require('./tsk')
 
 function getPresets(instance) {
 	const prefix = 'bibleshow-beta'
@@ -339,6 +339,39 @@ function getPresets(instance) {
 		style: { text: 'TSK\nFULL\nVERSE', size: 'auto', color: combineRgb(255, 255, 255), bgcolor: combineRgb(30, 44, 72) },
 		steps: [{ down: [{ actionId: 'tsk_verse_show', options: {} }], up: [] }],
 		feedbacks: [{ feedbackId: 'tsk_verse_display', options: { mode: 'full', source: 'selected' } }],
+	}
+	presets.tsk_strip_next_page = {
+		type: 'button',
+		category: 'TSK Cross-References',
+		name: 'TSK Verse Strip: Next Strip Page',
+		style: {
+			text: `VERSE\nPG\n$(${prefix}:tsk_strip_page)`,
+			size: '14',
+			color: combineRgb(255, 255, 255),
+			bgcolor: combineRgb(36, 52, 95),
+		},
+		steps: [{ down: [{ actionId: 'tsk_strip_next_page', options: { slotsPerPage: TSK_VERSE_CHUNK_SLOTS, maxChars: 38 } }], up: [] }],
+		feedbacks: [],
+	}
+	for (let slot = 1; slot <= TSK_VERSE_CHUNK_SLOTS; slot++) {
+		presets[`tsk_verse_chunk_${slot}`] = {
+			type: 'button',
+			category: 'TSK Cross-References',
+			name: `TSK Verse Strip Slot ${slot} (Tap=Show Live)`,
+			style: {
+				text: `$(${prefix}:tsk_verse_chunk_${slot})`,
+				size: 'auto',
+				color: combineRgb(255, 255, 255),
+				bgcolor: combineRgb(24, 30, 48),
+			},
+			steps: [{ down: [{ actionId: 'tsk_verse_show', options: {} }], up: [] }],
+			feedbacks: [
+				{
+					feedbackId: 'tsk_verse_chunk_slot',
+					options: { slot, slotsPerPage: TSK_VERSE_CHUNK_SLOTS, maxChars: 38, source: 'selected', showRefOnFirst: true },
+				},
+			],
+		}
 	}
 	for (let slot = 1; slot <= TSK_SLOTS; slot++) {
 		presets[`tsk_slot_${slot}`] = {

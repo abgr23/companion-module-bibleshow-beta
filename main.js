@@ -26,6 +26,8 @@ const {
 	getHistorySlotInfo,
 } = require('./src/history')
 const {
+	TSK_SLOTS,
+	TSK_VERSE_CHUNK_SLOTS,
 	loadTskDatabase,
 	getCrossReferences,
 	getTskTotalPages,
@@ -55,6 +57,7 @@ class BibleShowBetaInstance extends InstanceBase {
 		this.historySavedTimer = null
 		this.tsk = {
 			page: 0,
+			pageSize: TSK_SLOTS,
 			lastKey: '',
 			pinned: false,
 			sourceBook: 0,
@@ -67,6 +70,7 @@ class BibleShowBetaInstance extends InstanceBase {
 			selectedVersion: '',
 			selectedText: '',
 			textChunk: 0,
+			stripPage: 0,
 		}
 		this.currentTskRefs = []
 		this.picker = {
@@ -388,6 +392,7 @@ class BibleShowBetaInstance extends InstanceBase {
 			this.tsk.selectedVersion = normalized.version
 			this.tsk.selectedText = normalized.verseText || ''
 			this.tsk.textChunk = 0
+			this.tsk.stripPage = 0
 		} else if (
 			this.tsk.selectedBook === normalized.book &&
 			this.tsk.selectedChapter === normalized.chapter &&
@@ -442,7 +447,7 @@ class BibleShowBetaInstance extends InstanceBase {
 							this.tsk.sourceText = entry.verses.get(this.tsk.sourceVerse) || ''
 						}
 						this.setVariableValues(getVariableValues(this))
-						this.checkFeedbacks('tsk_verse_display')
+						this.checkFeedbacks('tsk_verse_display', 'tsk_verse_chunk_slot')
 					})
 					.catch((err) => {
 						this.log('debug', `Chapter text fetch failed (${fetchKey}): ${err.message}`)
@@ -498,6 +503,7 @@ class BibleShowBetaInstance extends InstanceBase {
 			'tsk_slot',
 			'tsk_pinned',
 			'tsk_verse_display',
+			'tsk_verse_chunk_slot',
 			'history_saved'
 		)
 	}
@@ -616,6 +622,18 @@ class BibleShowBetaInstance extends InstanceBase {
 		this.updatePickerUI()
 	}
 
+	stepTskStripPage(delta = 1, slotsPerPage = TSK_VERSE_CHUNK_SLOTS, maxChars = 38) {
+		const text = this.tsk.selectedText || this.state.verseText || ''
+		const chunks = splitVerseIntoChunks(text, maxChars)
+		const total = Math.max(1, Math.ceil(chunks.length / Math.max(1, Number(slotsPerPage) || TSK_VERSE_CHUNK_SLOTS)))
+		if (total <= 1) return
+		let next = (this.tsk.stripPage || 0) + delta
+		if (next >= total) next = 0
+		if (next < 0) next = total - 1
+		this.tsk.stripPage = next
+		this.updatePickerUI()
+	}
+
 	async showSelectedTskVerse() {
 		const book = this.tsk.selectedBook || this.state.book
 		const chapter = this.tsk.selectedChapter || this.state.chapter
@@ -637,6 +655,7 @@ class BibleShowBetaInstance extends InstanceBase {
 			this.tsk.selectedVersion = this.state.version
 			this.tsk.selectedText = this.state.verseText || ''
 			this.tsk.textChunk = 0
+			this.tsk.stripPage = 0
 		}
 		this.updatePickerUI()
 	}
@@ -650,8 +669,10 @@ class BibleShowBetaInstance extends InstanceBase {
 		}
 	}
 
-	stepTskPage(delta) {
-		const total = getTskTotalPages(this.currentTskRefs)
+	stepTskPage(delta, pageSizeOverride) {
+		const size = Number(pageSizeOverride) > 0 ? Number(pageSizeOverride) : (this.tsk.pageSize || TSK_SLOTS)
+		this.tsk.pageSize = size
+		const total = getTskTotalPages(this.currentTskRefs, size)
 		let next = (this.tsk.page || 0) + delta
 		if (next < 0) next = total - 1
 		if (next >= total) next = 0
@@ -676,6 +697,7 @@ class BibleShowBetaInstance extends InstanceBase {
 		this.tsk.selectedVersion = version
 		this.tsk.selectedText = cached ? cached.text : ''
 		this.tsk.textChunk = 0
+		this.tsk.stripPage = 0
 		this.updatePickerUI()
 
 		const cmd = overrideAction === 'show' ? 'show' : 'preview'

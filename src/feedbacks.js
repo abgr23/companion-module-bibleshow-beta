@@ -4,7 +4,7 @@ const { combineRgb } = require('@companion-module/base')
 const { STANDARD_BOOKS } = require('./books')
 const { PICKER_SLOTS, getSlotInfo, formatBookLabel, adjustFontSize } = require('./picker')
 const { HISTORY_SLOTS, getHistorySlotInfo } = require('./history')
-const { TSK_SLOTS, getTskSlotInfo, getTskVerseDisplayInfo } = require('./tsk')
+const { TSK_SLOTS, TSK_VERSE_CHUNK_SLOTS, getTskSlotInfo, getTskVerseDisplayInfo, getTskVerseChunkSlotInfo } = require('./tsk')
 
 function getFeedbacks(instance) {
 	const bookChoices = STANDARD_BOOKS.map((b) => ({ id: b.num, label: `${b.num}. ${b.name} (${b.usfm})` }))
@@ -438,6 +438,67 @@ function getFeedbacks(instance) {
 					mode: feedback.options.mode || 'chunk',
 					source: feedback.options.source || 'selected',
 					maxChars: Number(feedback.options.maxChars) || 55,
+				})
+				return {
+					text: info.text,
+					size: info.size,
+					color: info.color,
+					bgcolor: info.bgcolor,
+				}
+			},
+		},
+
+		tsk_verse_chunk_slot: {
+			name: 'TSK: Verse Reader Strip Slot (1-14)',
+			type: 'advanced',
+			options: [
+				{
+					type: 'number',
+					id: 'slot',
+					label: 'Strip Slot Number (1-14)',
+					default: 1,
+					min: 1,
+					max: 14,
+				},
+				{
+					type: 'number',
+					id: 'slotsPerPage',
+					label: 'Total Buttons in Strip',
+					default: TSK_VERSE_CHUNK_SLOTS,
+					min: 1,
+					max: 14,
+				},
+				{
+					type: 'number',
+					id: 'maxChars',
+					label: 'Characters per Button',
+					default: 38,
+					min: 15,
+					max: 120,
+				},
+				{
+					type: 'dropdown',
+					id: 'source',
+					label: 'Verse Source',
+					default: 'selected',
+					choices: [
+						{ id: 'selected', label: 'Selected / Previewed TSK Verse' },
+						{ id: 'pinned', label: 'Pinned TSK Source Verse' },
+					],
+				},
+				{
+					type: 'checkbox',
+					id: 'showRefOnFirst',
+					label: 'Show Reference Header on Slot 1',
+					default: true,
+				},
+			],
+			callback: (feedback) => {
+				const info = getTskVerseChunkSlotInfo(instance, Number(feedback.options.slot) || 1, formatBookLabel, {
+					slotsPerPage: Number(feedback.options.slotsPerPage) || TSK_VERSE_CHUNK_SLOTS,
+					maxChars: Number(feedback.options.maxChars) || 38,
+					source: feedback.options.source || 'selected',
+					showRefOnFirst: feedback.options.showRefOnFirst !== false,
 				})
 				return {
 					text: info.text,
