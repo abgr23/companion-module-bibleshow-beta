@@ -4,7 +4,7 @@ const { combineRgb } = require('@companion-module/base')
 const { STANDARD_BOOKS } = require('./books')
 const { PICKER_SLOTS, getSlotInfo, formatBookLabel, adjustFontSize } = require('./picker')
 const { HISTORY_SLOTS, getHistorySlotInfo } = require('./history')
-const { TSK_SLOTS, getTskSlotInfo } = require('./tsk')
+const { TSK_SLOTS, getTskSlotInfo, getTskVerseDisplayInfo } = require('./tsk')
 
 function getFeedbacks(instance) {
 	const bookChoices = STANDARD_BOOKS.map((b) => ({ id: b.num, label: `${b.num}. ${b.name} (${b.usfm})` }))
@@ -397,6 +397,55 @@ function getFeedbacks(instance) {
 			},
 			options: [],
 			callback: () => Boolean(instance.tsk && instance.tsk.pinned),
+		},
+
+		tsk_verse_display: {
+			name: 'TSK: Display Verse Text on Button',
+			type: 'advanced',
+			options: [
+				{
+					type: 'dropdown',
+					id: 'mode',
+					label: 'Text Mode',
+					default: 'chunk',
+					choices: [
+						{ id: 'chunk', label: 'Readable Pages (tap to scroll)' },
+						{ id: 'full', label: 'Full Verse Text (auto-fit font)' },
+					],
+				},
+				{
+					type: 'dropdown',
+					id: 'source',
+					label: 'Verse Source',
+					default: 'selected',
+					choices: [
+						{ id: 'selected', label: 'Selected / Previewed TSK Verse' },
+						{ id: 'pinned', label: 'Pinned TSK Source Verse' },
+					],
+				},
+				{
+					type: 'number',
+					id: 'maxChars',
+					label: 'Characters per Page (Paged mode)',
+					default: 55,
+					min: 20,
+					max: 200,
+					isVisible: (opts) => opts.mode !== 'full',
+				},
+			],
+			callback: (feedback) => {
+				const info = getTskVerseDisplayInfo(instance, formatBookLabel, {
+					mode: feedback.options.mode || 'chunk',
+					source: feedback.options.source || 'selected',
+					maxChars: Number(feedback.options.maxChars) || 55,
+				})
+				return {
+					text: info.text,
+					size: info.size,
+					color: info.color,
+					bgcolor: info.bgcolor,
+				}
+			},
 		},
 	}
 }

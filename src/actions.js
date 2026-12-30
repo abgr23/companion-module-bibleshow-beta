@@ -746,6 +746,33 @@ function getActions(instance) {
 			},
 		},
 
+		tsk_verse_next_chunk: {
+			name: 'TSK Verse Display: Next Text Page',
+			description: 'Advance to the next readable chunk of the displayed TSK verse text',
+			options: [
+				{
+					type: 'number',
+					id: 'maxChars',
+					label: 'Characters per Page',
+					default: 55,
+					min: 20,
+					max: 200,
+				},
+			],
+			callback: async (event) => {
+				instance.stepTskVerseChunk(1, Number(event.options.maxChars) || 55)
+			},
+		},
+
+		tsk_verse_show: {
+			name: 'TSK Verse Display: Show Selected TSK Verse Live',
+			description: 'POST /commands/show for the verse currently shown in the TSK Verse Display button',
+			options: [],
+			callback: async () => {
+				await instance.showSelectedTskVerse()
+			},
+		},
+
 		// --- Stream Deck Button Text Size Actions ---
 		btn_font_increase: {
 			name: 'Button Text: Increase Size',

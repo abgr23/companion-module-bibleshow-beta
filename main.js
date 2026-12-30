@@ -30,6 +30,7 @@ const {
 	getCrossReferences,
 	getTskTotalPages,
 	getTskSlotInfo,
+	splitVerseIntoChunks,
 } = require('./src/tsk')
 const UpgradeScripts = require('./src/upgrades')
 
@@ -59,6 +60,13 @@ class BibleShowBetaInstance extends InstanceBase {
 			sourceBook: 0,
 			sourceChapter: 0,
 			sourceVerse: 0,
+			sourceText: '',
+			selectedBook: 0,
+			selectedChapter: 0,
+			selectedVerse: 0,
+			selectedVersion: '',
+			selectedText: '',
+			textChunk: 0,
 		}
 		this.currentTskRefs = []
 		this.picker = {
@@ -373,6 +381,29 @@ class BibleShowBetaInstance extends InstanceBase {
 			if (tskKey !== this.tsk.lastKey) {
 				this.setTskSource(normalized.book, normalized.chapter, normalized.verse, false)
 			}
+			// Keep TSK verse display synced to active verse when not pinned
+			this.tsk.selectedBook = normalized.book
+			this.tsk.selectedChapter = normalized.chapter
+			this.tsk.selectedVerse = normalized.verse
+			this.tsk.selectedVersion = normalized.version
+			this.tsk.selectedText = normalized.verseText || ''
+			this.tsk.textChunk = 0
+		} else if (
+			this.tsk.selectedBook === normalized.book &&
+			this.tsk.selectedChapter === normalized.chapter &&
+			this.tsk.selectedVerse === normalized.verse &&
+			normalized.verseText
+		) {
+			this.tsk.selectedText = normalized.verseText
+		}
+
+		if (
+			this.tsk.sourceBook === normalized.book &&
+			this.tsk.sourceChapter === normalized.chapter &&
+			this.tsk.sourceVerse === normalized.verse &&
+			normalized.verseText
+		) {
+			this.tsk.sourceText = normalized.verseText
 		}
 
 		// Fetch chapter text in background (LRU cached to stay well below 30 req / 10s rate limit)
@@ -389,15 +420,29 @@ class BibleShowBetaInstance extends InstanceBase {
 				this.client
 					.getChapter(normalized.version, normalized.usfm, normalized.chapter)
 					.then((entry) => {
+						const vText = entry.verses.get(this.state.verse) || ''
 						if (
 							this.state.version === entry.version &&
 							this.state.usfm === entry.book &&
 							this.state.chapter === entry.chapter
 						) {
-							this.state.verseText = entry.verses.get(this.state.verse) || ''
+							this.state.verseText = vText
 							this.state.verseCount = entry.count
-							this.setVariableValues(getVariableValues(this))
 						}
+						if (
+							bookNumToUsfm(this.tsk.selectedBook) === entry.book &&
+							this.tsk.selectedChapter === entry.chapter
+						) {
+							this.tsk.selectedText = entry.verses.get(this.tsk.selectedVerse) || ''
+						}
+						if (
+							bookNumToUsfm(this.tsk.sourceBook) === entry.book &&
+							this.tsk.sourceChapter === entry.chapter
+						) {
+							this.tsk.sourceText = entry.verses.get(this.tsk.sourceVerse) || ''
+						}
+						this.setVariableValues(getVariableValues(this))
+						this.checkFeedbacks('tsk_verse_display')
 					})
 					.catch((err) => {
 						this.log('debug', `Chapter text fetch failed (${fetchKey}): ${err.message}`)
@@ -452,6 +497,7 @@ class BibleShowBetaInstance extends InstanceBase {
 			'history_slot',
 			'tsk_slot',
 			'tsk_pinned',
+			'tsk_verse_display',
 			'history_saved'
 		)
 	}
@@ -544,13 +590,53 @@ class BibleShowBetaInstance extends InstanceBase {
 			this.tsk.lastKey = key
 			this.tsk.page = 0
 			this.currentTskRefs = getCrossReferences(b, c, v, (lvl, msg) => this.log(lvl, msg))
+			const cached = this.client.getCachedVerseText(
+				getEffectiveVersion(this, ''),
+				bookNumToUsfm(b),
+				c,
+				v
+			)
+			this.tsk.sourceText =
+				cached && cached.text
+					? cached.text
+					: this.state.book === b && this.state.chapter === c && this.state.verse === v
+						? this.state.verseText || ''
+						: ''
 		}
+	}
+
+	stepTskVerseChunk(delta = 1, maxChars = 55) {
+		const text = this.tsk.selectedText || this.state.verseText || ''
+		const chunks = splitVerseIntoChunks(text, maxChars)
+		if (chunks.length <= 1) return
+		let next = (this.tsk.textChunk || 0) + delta
+		if (next >= chunks.length) next = 0
+		if (next < 0) next = chunks.length - 1
+		this.tsk.textChunk = next
+		this.updatePickerUI()
+	}
+
+	async showSelectedTskVerse() {
+		const book = this.tsk.selectedBook || this.state.book
+		const chapter = this.tsk.selectedChapter || this.state.chapter
+		const verse = this.tsk.selectedVerse || this.state.verse
+		if (!book || !chapter || !verse) return
+		const body = { book: bookNumToUsfm(book), chapter, verse }
+		const version = this.tsk.selectedVersion || getEffectiveVersion(this, '')
+		if (version) body.version = version
+		await this.executeCommand('show', body)
 	}
 
 	syncTskToLive() {
 		this.tsk.pinned = false
 		if (this.state.book > 0 && this.state.chapter > 0 && this.state.verse > 0) {
 			this.setTskSource(this.state.book, this.state.chapter, this.state.verse, false)
+			this.tsk.selectedBook = this.state.book
+			this.tsk.selectedChapter = this.state.chapter
+			this.tsk.selectedVerse = this.state.verse
+			this.tsk.selectedVersion = this.state.version
+			this.tsk.selectedText = this.state.verseText || ''
+			this.tsk.textChunk = 0
 		}
 		this.updatePickerUI()
 	}
@@ -583,6 +669,15 @@ class BibleShowBetaInstance extends InstanceBase {
 
 		const usfm = bookNumToUsfm(info.ref.book)
 		const version = getEffectiveVersion(this, '')
+		const cached = this.client.getCachedVerseText(version, usfm, info.ref.chapter, info.ref.verse)
+		this.tsk.selectedBook = info.ref.book
+		this.tsk.selectedChapter = info.ref.chapter
+		this.tsk.selectedVerse = info.ref.verse
+		this.tsk.selectedVersion = version
+		this.tsk.selectedText = cached ? cached.text : ''
+		this.tsk.textChunk = 0
+		this.updatePickerUI()
+
 		const cmd = overrideAction === 'show' ? 'show' : 'preview'
 		const body = { book: usfm, chapter: info.ref.chapter, verse: info.ref.verse }
 		if (version) body.version = version

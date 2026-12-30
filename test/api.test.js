@@ -17,7 +17,7 @@ const {
 	parseSseChunks,
 	resolveVersionId,
 } = require('../src/client')
-const { getCrossReferences, loadTskDatabase } = require('../src/tsk')
+const { getCrossReferences, loadTskDatabase, splitVerseIntoChunks, getTskVerseDisplayInfo } = require('../src/tsk')
 const { pushHistoryItem, getHistoryTotalPages } = require('../src/history')
 
 async function run() {
@@ -151,6 +151,30 @@ async function run() {
 	assert.ok(tskDb, 'TSK database should load')
 	const refs = getCrossReferences(43, 3, 16)
 	assert.ok(refs.length > 0, 'John 3:16 should have TSK cross-references')
+
+	// 7b. TSK Verse Display chunking & button formatting (English & Tamil)
+	const enChunks = splitVerseIntoChunks(
+		'But God commendeth his love toward us, in that, while we were yet sinners, Christ died for us.',
+		50
+	)
+	assert.strictEqual(enChunks.length, 2)
+	assert.ok(enChunks[0].length <= 50 && enChunks[1].length <= 50)
+	const taChunks = splitVerseIntoChunks(
+		'தேவன், தம்முடைய ஒரேபேறான குமாரனை விசுவாசிக்கிறவன் எவனோ அவன் கெட்டுப்போகாமல் நித்தியஜீவனை அடையும்படிக்கு, அவரைத் தந்தருளி, இவ்வளவாய் உலகத்தில் அன்பு கூர்ந்தார்.',
+		55
+	)
+	assert.ok(taChunks.length >= 2, 'Long Tamil verse should split cleanly into multiple chunks')
+	const disp = getTskVerseDisplayInfo(
+		{
+			tsk: { selectedBook: 45, selectedChapter: 5, selectedVerse: 8, selectedText: 'But God commendeth his love toward us, in that, while we were yet sinners, Christ died for us.', textChunk: 0 },
+			state: { book: 45, chapter: 5, verse: 8, state: 'preview' },
+		},
+		() => 'Rom',
+		{ mode: 'chunk', source: 'selected', maxChars: 50 }
+	)
+	assert.strictEqual(disp.page, 1)
+	assert.strictEqual(disp.totalPages, 2)
+	assert.ok(disp.text.startsWith('Rom 5:8 (1/2)\nBut God'))
 
 	// 8. Mock HTTP server testing PIN auth, retry, errors, and chapter LRU cache
 	let chapterHits = 0

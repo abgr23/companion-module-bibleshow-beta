@@ -318,6 +318,28 @@ function getPresets(instance) {
 		steps: [{ down: [{ actionId: 'tsk_next_page', options: {} }], up: [] }],
 		feedbacks: [],
 	}
+	presets.tsk_verse_display = {
+		type: 'button',
+		category: 'TSK Cross-References',
+		name: 'TSK Verse Text (Tap=Next Page, Hold=Show Live)',
+		style: { text: 'TSK\nVERSE\nTEXT', size: 'auto', color: combineRgb(255, 255, 255), bgcolor: combineRgb(30, 44, 72) },
+		steps: [
+			{
+				down: [],
+				up: [{ actionId: 'tsk_verse_next_chunk', options: { maxChars: 55 } }],
+				500: [{ actionId: 'tsk_verse_show', options: {} }],
+			},
+		],
+		feedbacks: [{ feedbackId: 'tsk_verse_display', options: { mode: 'chunk', source: 'selected', maxChars: 55 } }],
+	}
+	presets.tsk_verse_full = {
+		type: 'button',
+		category: 'TSK Cross-References',
+		name: 'TSK Full Verse Text (Auto-Fit, Tap=Show Live)',
+		style: { text: 'TSK\nFULL\nVERSE', size: 'auto', color: combineRgb(255, 255, 255), bgcolor: combineRgb(30, 44, 72) },
+		steps: [{ down: [{ actionId: 'tsk_verse_show', options: {} }], up: [] }],
+		feedbacks: [{ feedbackId: 'tsk_verse_display', options: { mode: 'full', source: 'selected' } }],
+	}
 	for (let slot = 1; slot <= TSK_SLOTS; slot++) {
 		presets[`tsk_slot_${slot}`] = {
 			type: 'button',

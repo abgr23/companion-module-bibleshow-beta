@@ -2,7 +2,7 @@
 
 const { PICKER_SLOTS, formatBookLabel, adjustFontSize, getPickerVariables } = require('./picker')
 const { HISTORY_SLOTS, getHistoryTotalPages, getHistorySlotInfo } = require('./history')
-const { TSK_SLOTS, getTskTotalPages, getTskSlotInfo } = require('./tsk')
+const { TSK_SLOTS, getTskTotalPages, getTskSlotInfo, getTskVerseDisplayInfo } = require('./tsk')
 
 const VARIABLE_DEFINITIONS = [
 	{ variableId: 'connected', name: 'Connected to BibleShow API v1' },
@@ -56,6 +56,11 @@ const VARIABLE_DEFINITIONS = [
 	{ variableId: 'tsk_count', name: 'TSK Cross-Reference Count for Current Verse' },
 	{ variableId: 'tsk_page', name: 'TSK Page (e.g. 1/2)' },
 	{ variableId: 'tsk_source_ref', name: 'TSK Source Verse Reference' },
+	{ variableId: 'tsk_source_text', name: 'TSK Pinned Source Verse Text' },
+	{ variableId: 'tsk_verse_ref', name: 'Selected TSK Verse Reference' },
+	{ variableId: 'tsk_verse_text', name: 'Selected TSK Verse Full Text' },
+	{ variableId: 'tsk_verse_chunk', name: 'Selected TSK Verse Current Page Text' },
+	{ variableId: 'tsk_verse_page', name: 'Selected TSK Verse Page (e.g. 1/3)' },
 	{ variableId: 'tsk_pinned', name: 'TSK Source Pinned State (PIN / AUTO)' },
 	...Array.from({ length: TSK_SLOTS }, (_, i) => ({
 		variableId: `tsk_slot_${i + 1}`,
@@ -115,8 +120,22 @@ function getVariableValues(instance) {
 				: s.book && s.chapter && s.verse
 					? `${formatBookLabel(instance, s.book)} ${s.chapter}:${s.verse}`
 					: '',
+		tsk_source_text: (instance.tsk && instance.tsk.sourceText) || s.verseText || '',
+		tsk_verse_ref: '',
+		tsk_verse_text: (instance.tsk && instance.tsk.selectedText) || s.verseText || '',
+		tsk_verse_chunk: '',
+		tsk_verse_page: '1/1',
 		tsk_pinned: instance.tsk && instance.tsk.pinned ? 'PIN' : 'AUTO',
 	}
+
+	const tskVerseInfo = getTskVerseDisplayInfo(instance, formatBookLabel, {
+		mode: 'chunk',
+		source: 'selected',
+		maxChars: 55,
+	})
+	values.tsk_verse_ref = tskVerseInfo.refLabel
+	values.tsk_verse_chunk = tskVerseInfo.chunkText
+	values.tsk_verse_page = `${tskVerseInfo.page}/${tskVerseInfo.totalPages}`
 
 	for (let i = 1; i <= HISTORY_SLOTS; i++) {
 		values[`history_slot_${i}`] = getHistorySlotInfo(instance, i, formatBookLabel, adjustFontSize).text
